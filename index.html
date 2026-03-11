@@ -76,7 +76,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
 
 .pager-container{width:100%;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
 
-.top-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--bor);min-height:44px;position:relative;z-index:10;flex-shrink:0}
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--bor);min-height:44px;position:relative;z-index:10;flex-shrink:0;gap:6px}
+.top-left-btns{display:flex;align-items:center;gap:6px}
 .settings-btn{width:36px;height:36px;border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .2s}
 .settings-btn:active{background:var(--acd);transform:scale(.95)}
 .top-title{font-size:14px;color:var(--t2);letter-spacing:2px}
@@ -214,7 +215,92 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
 
 .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg3);color:var(--t1);padding:10px 20px;border-radius:8px;font-size:12px;border:1px solid var(--bor);opacity:0;transition:all .3s;z-index:10000;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ===== 文字数据板样式 ===== */
+.notebook-panel{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg1);z-index:1001;display:none;flex-direction:column;overflow:hidden}
+.notebook-panel.show{display:flex}
+.notebook-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--bor);background:var(--bg2);flex-shrink:0}
+.notebook-title{font-size:16px;color:var(--t1);letter-spacing:2px;display:flex;align-items:center;gap:8px}
+.notebook-close{width:32px;height:32px;border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:6px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.notebook-close:active{background:var(--acd)}
 
+.notebook-body{flex:1;display:flex;overflow:hidden;min-height:0}
+.notebook-sidebar{width:120px;min-width:120px;border-right:1px solid var(--bor);background:var(--bg2);display:flex;flex-direction:column;flex-shrink:0}
+.notebook-sidebar-header{padding:10px;border-bottom:1px solid var(--bor);display:flex;align-items:center;justify-content:space-between}
+.notebook-sidebar-title{font-size:11px;color:var(--td);letter-spacing:1px}
+.notebook-add-book{width:24px;height:24px;border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:4px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.notebook-add-book:active{background:var(--acd)}
+
+.notebook-book-list{flex:1;overflow-y:auto;padding:6px}
+.notebook-book-list::-webkit-scrollbar{width:3px}
+.notebook-book-list::-webkit-scrollbar-thumb{background:var(--sb-th);border-radius:2px}
+.notebook-book-item{padding:10px 8px;border:1px solid var(--bor);border-radius:6px;margin-bottom:6px;cursor:pointer;font-size:11px;color:var(--td);transition:all .2s;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.notebook-book-item:active{transform:scale(.97)}
+.notebook-book-item.active{border-color:var(--ac);color:var(--ac);background:var(--acd)}
+.notebook-book-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notebook-book-actions{display:flex;gap:2px;opacity:0;transition:opacity .2s}
+.notebook-book-item.active .notebook-book-actions{opacity:1}
+.notebook-book-action{width:18px;height:18px;border:none;background:transparent;color:var(--td);cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center;border-radius:3px}
+.notebook-book-action:active{background:var(--bg3)}
+.notebook-book-action.danger{color:#ff4444}
+
+.notebook-main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.notebook-content-header{padding:10px 12px;border-bottom:1px solid var(--bor);background:var(--bg2);display:flex;align-items:center;gap:8px;flex-shrink:0}
+.notebook-content-title{flex:1;background:var(--inp);border:1px solid var(--bor);color:var(--t1);padding:6px 10px;border-radius:6px;font-size:13px;outline:none;font-family:'RetroFont',monospace}
+.notebook-content-title:focus{border-color:var(--ac)}
+.notebook-export-btn{padding:6px 12px;border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:6px;cursor:pointer;font-size:11px;white-space:nowrap}
+.notebook-export-btn:active{background:var(--acd)}
+
+.notebook-bookmarks{padding:8px 10px;border-bottom:1px solid var(--bor);background:var(--bg3);display:flex;align-items:center;gap:4px;flex-wrap:wrap;flex-shrink:0;min-height:36px;max-height:80px;overflow-y:auto}
+.bookmark-item{padding:3px 6px;border:1px solid var(--bor);border-radius:10px;font-size:9px;color:var(--td);cursor:pointer;display:flex;align-items:center;gap:3px;transition:all .2s;max-width:80px;flex-shrink:0}
+.bookmark-item:active{transform:scale(.95)}
+.bookmark-item.active{border-color:var(--ac);color:var(--ac);background:var(--acd)}
+.bookmark-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bookmark-del{font-size:8px;opacity:.6}
+.bookmark-del:hover{opacity:1;color:#ff4444}
+.add-bookmark-btn{width:24px;height:24px;border:1px dashed var(--bor);border-radius:50%;color:var(--td);cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;background:transparent}
+.add-bookmark-btn:active{border-color:var(--ac);color:var(--ac)}
+
+.notebook-textarea-wrap{flex:1;position:relative;overflow:hidden}
+.notebook-textarea{width:100%;height:100%;background:var(--bg1);border:none;color:var(--t1);padding:12px;font-size:14px;outline:none;resize:none;font-family:'RetroFont',monospace;line-height:1.8}
+.notebook-textarea::-webkit-scrollbar{width:4px}
+.notebook-textarea::-webkit-scrollbar-thumb{background:var(--sb-th);border-radius:2px}
+.notebook-textarea::placeholder{color:var(--td)}
+
+.notebook-status{padding:6px 12px;border-top:1px solid var(--bor);background:var(--bg2);font-size:10px;color:var(--td);display:flex;justify-content:space-between;flex-shrink:0}
+
+.notebook-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--td);font-size:13px}
+.notebook-empty-icon{font-size:40px;margin-bottom:12px;opacity:.5}
+
+/* 书签输入弹窗 */
+.bookmark-dialog{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:10003;display:none;align-items:center;justify-content:center;padding:20px}
+.bookmark-dialog.show{display:flex}
+.bookmark-dialog-box{background:var(--bg2);border:1px solid var(--bor);border-radius:12px;padding:20px;max-width:300px;width:100%;animation:cIn .2s ease-out}
+.bookmark-dialog-title{font-size:14px;color:var(--t2);margin-bottom:12px;letter-spacing:1px}
+.bookmark-dialog-input{width:100%;background:var(--inp);border:1px solid var(--bor);color:var(--t1);padding:10px 12px;border-radius:6px;font-size:14px;outline:none;font-family:'RetroFont',monospace;margin-bottom:14px}
+.bookmark-dialog-input:focus{border-color:var(--ac)}
+.bookmark-dialog-btns{display:flex;gap:10px}
+/* 欢迎弹窗 */
+.welcome-dialog{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:20000;display:none;align-items:center;justify-content:center;padding:20px}
+.welcome-dialog.show{display:flex}
+.welcome-box{background:var(--bg2);border:2px solid var(--ac);border-radius:16px;padding:24px 20px;max-width:320px;width:100%;animation:cIn .3s ease-out;text-align:center;box-shadow:0 0 40px var(--shd)}
+.welcome-icon{font-size:48px;margin-bottom:12px}
+.welcome-title{font-size:18px;color:var(--t1);margin-bottom:6px;letter-spacing:2px}
+.welcome-version{font-size:11px;color:var(--ac);margin-bottom:16px;letter-spacing:1px}
+.welcome-content{text-align:left;background:var(--bg3);border-radius:8px;padding:12px;margin-bottom:16px;max-height:200px;overflow-y:auto}
+.welcome-content::-webkit-scrollbar{width:3px}
+.welcome-content::-webkit-scrollbar-thumb{background:var(--sb-th);border-radius:2px}
+.welcome-section{margin-bottom:10px}
+.welcome-section:last-child{margin-bottom:0}
+.welcome-section-title{font-size:11px;color:var(--ac);margin-bottom:4px;display:flex;align-items:center;gap:4px}
+.welcome-section-list{font-size:11px;color:var(--t2);line-height:1.6;padding-left:12px}
+.welcome-section-list li{margin-bottom:2px}
+.welcome-author{font-size:10px;color:var(--td);margin-bottom:16px}
+.welcome-btn{width:100%;padding:12px;border:1px solid var(--ac);background:var(--acd);color:var(--ac);border-radius:8px;cursor:pointer;font-size:14px;font-family:'RetroFont',monospace;transition:all .2s;letter-spacing:2px}
+.welcome-btn:active{background:var(--ac);color:var(--bg1);transform:scale(.98)}
+/* 数据板按钮 */
+.notebook-btn{width:36px;height:36px;border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s}
+.notebook-btn:active{background:var(--acd);transform:scale(.95)}
+.notebook-btn:active{background:var(--acd);transform:scale(.95)}
 .confirm-dialog{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:10001;display:none;align-items:center;justify-content:center;padding:20px}
 .confirm-dialog.show{display:flex}
 .confirm-box{background:var(--bg2);border:1px solid var(--bor);border-radius:12px;padding:20px;max-width:300px;width:100%;animation:cIn .2s ease-out}
@@ -518,7 +604,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
   <div class="screw tl"></div><div class="screw tr"></div>
   <div class="screw bl"></div><div class="screw br"></div>
   <div class="top-bar">
-    <button class="settings-btn" id="settingsBtn">⚙</button>
+    <div class="top-left-btns">
+      <button class="settings-btn" id="settingsBtn">⚙</button>
+      <button class="notebook-btn" id="notebookBtn">📖</button>
+    </div>
     <div class="top-title">PAGER</div>
     <div class="top-signal">
       <div class="signal-bars"><div class="signal-bar"></div><div class="signal-bar"></div><div class="signal-bar"></div><div class="signal-bar"></div></div>
@@ -697,6 +786,94 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
     <button class="multi-btn cancel" id="multiCancelBtn">取消</button>
   </div>
 </div>
+<!-- 文字数据板 -->
+<div class="notebook-panel" id="notebookPanel">
+  <div class="notebook-header">
+    <span class="notebook-title">📖 文字数据板</span>
+    <button class="notebook-close" id="notebookClose">✕</button>
+  </div>
+  <div class="notebook-body">
+    <div class="notebook-sidebar">
+      <div class="notebook-sidebar-header">
+        <span class="notebook-sidebar-title">书本列表</span>
+        <button class="notebook-add-book" id="addBookBtn">+</button>
+      </div>
+      <div class="notebook-book-list" id="bookList"></div>
+    </div>
+    <div class="notebook-main" id="notebookMain">
+      <div class="notebook-empty" id="notebookEmpty">
+        <div class="notebook-empty-icon">📚</div>
+        <div>点击 + 创建你的第一本书</div>
+      </div>
+      <div id="notebookContent" style="display:none;flex:1;display:none;flex-direction:column;overflow:hidden">
+        <div class="notebook-content-header">
+          <input type="text" class="notebook-content-title" id="bookTitleInput" placeholder="书本标题">
+          <button class="notebook-export-btn" id="exportBookBtn">📄导出</button>
+        </div>
+        <div class="notebook-bookmarks" id="bookmarksContainer">
+          <button class="add-bookmark-btn" id="addBookmarkBtn">+</button>
+        </div>
+        <div class="notebook-textarea-wrap">
+          <textarea class="notebook-textarea" id="bookTextarea" placeholder="在这里记录你的故事大纲、人物设定、剧情发展..."></textarea>
+        </div>
+        <div class="notebook-status">
+          <span id="charCount">字数: 0</span>
+          <span id="saveStatus">已保存</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 书签输入弹窗 -->
+<div class="bookmark-dialog" id="bookmarkDialog">
+  <div class="bookmark-dialog-box">
+    <div class="bookmark-dialog-title" id="bookmarkDialogTitle">添加书签</div>
+    <input type="text" class="bookmark-dialog-input" id="bookmarkNameInput" placeholder="书签名称" maxlength="20">
+    <div class="bookmark-dialog-btns">
+      <button class="confirm-btn cancel" id="bookmarkCancel">取消</button>
+      <button class="confirm-btn ok" id="bookmarkOk">确定</button>
+    </div>
+  </div>
+</div>
+<!-- 欢迎弹窗 -->
+<div class="welcome-dialog" id="welcomeDialog">
+  <div class="welcome-box">
+    <div class="welcome-icon">📟</div>
+    <div class="welcome-title">复古传呼机</div>
+    <div class="welcome-version">Version 2.0.0</div>
+    <div class="welcome-content">
+      <div class="welcome-section">
+        <div class="welcome-section-title">✨ 新功能</div>
+        <ul class="welcome-section-list">
+          <li>文字数据板 - 记录故事大纲</li>
+          <li>多书本管理 - 创建多个笔记</li>
+          <li>书签定位 - 快速跳转内容</li>
+          <li>撤回功能 - 恢复误删消息</li>
+          <li>打字机效果 - 逐字显示动画</li>
+        </ul>
+      </div>
+      <div class="welcome-section">
+        <div class="welcome-section-title">🎨 外观优化</div>
+        <ul class="welcome-section-list">
+          <li>7种传呼机外壳样式</li>
+          <li>7种气泡动画效果</li>
+          <li>5种主题色调</li>
+        </ul>
+      </div>
+      <div class="welcome-section">
+        <div class="welcome-section-title">💾 数据管理</div>
+        <ul class="welcome-section-list">
+          <li>自动保存 & 备份恢复</li>
+          <li>导出JSON/TXT格式</li>
+          <li>笔记本单独导出</li>
+        </ul>
+      </div>
+    </div>
+    <div class="welcome-author">Made with ❤ by 心田</div>
+    <button class="welcome-btn" id="welcomeOkBtn">开始使用</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <div class="confirm-dialog" id="confirmDialog">
   <div class="confirm-box">
@@ -710,7 +887,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
 <script>
 // ========== IndexedDB ==========
 const DB={
-  db:null,N:'PagerChatDB',V:1,
+  db:null,N:'PagerChatDB',V:2,
   async init(){
     return new Promise((res,rej)=>{
       const r=indexedDB.open(this.N,this.V);
@@ -720,6 +897,9 @@ const DB={
           d.createObjectStore('messages',{keyPath:'id',autoIncrement:true}).createIndex('timestamp','timestamp',{unique:false});
         }
         if(!d.objectStoreNames.contains('settings')) d.createObjectStore('settings',{keyPath:'key'});
+        if(!d.objectStoreNames.contains('notebooks')){
+          d.createObjectStore('notebooks',{keyPath:'id',autoIncrement:true});
+        }
       };
       r.onsuccess=e=>{this.db=e.target.result;res()};
       r.onerror=e=>rej(e);
@@ -797,15 +977,21 @@ const DB={
     });
   },
   async clearS(){return new Promise((r,j)=>{const q=this._s('settings','readwrite').clear();q.onsuccess=()=>r();q.onerror=j})},
-  async exportAll(){return{messages:await this.getAll(),settings:await this.allS(),exportTime:new Date().toISOString()}},
+  async exportAll(){return{messages:await this.getAll(),settings:await this.allS(),notebooks:await this.getAllBooks(),exportTime:new Date().toISOString()}},
   async importAll(data){
     await this.clearMsg();await this.clearS();
+    try{await this.clearBooks()}catch(e){}
     if(data.messages){
       const tx=this.db.transaction('messages','readwrite'),s=tx.objectStore('messages');
       data.messages.forEach(m=>{const n={...m};delete n.id;s.add(n)});
       await new Promise((r,j)=>{tx.oncomplete=r;tx.onerror=j});
     }
     if(data.settings){for(const[k,v]of Object.entries(data.settings))await this.setS(k,v)}
+    if(data.notebooks){
+      const tx=this.db.transaction('notebooks','readwrite'),s=tx.objectStore('notebooks');
+      data.notebooks.forEach(b=>{const n={...b};delete n.id;s.add(n)});
+      await new Promise((r,j)=>{tx.oncomplete=r;tx.onerror=j});
+    }
   },
   async autoBackup(){
     try{
@@ -820,6 +1006,37 @@ const DB={
       if(json)return JSON.parse(json);
     }catch(e){}
     return null;
+  },
+  // ===== 笔记本方法 =====
+  async addBook(book){
+    return new Promise((res,rej)=>{
+      const r=this._s('notebooks','readwrite').add(book);
+      r.onsuccess=()=>res(r.result);r.onerror=rej;
+    });
+  },
+  async updateBook(book){
+    return new Promise((res,rej)=>{
+      const r=this._s('notebooks','readwrite').put(book);
+      r.onsuccess=()=>res();r.onerror=rej;
+    });
+  },
+  async deleteBook(id){
+    return new Promise((res,rej)=>{
+      const r=this._s('notebooks','readwrite').delete(id);
+      r.onsuccess=()=>res();r.onerror=rej;
+    });
+  },
+  async getAllBooks(){
+    return new Promise((res,rej)=>{
+      const r=this._s('notebooks','readonly').getAll();
+      r.onsuccess=()=>res(r.result);r.onerror=rej;
+    });
+  },
+  async clearBooks(){
+    return new Promise((r,j)=>{
+      const q=this._s('notebooks','readwrite').clear();
+      q.onsuccess=()=>r();q.onerror=j;
+    });
   }
 };
 
@@ -873,6 +1090,8 @@ const App={
     setInterval(()=>this.updateTime(),30000);
     setInterval(()=>DB.autoBackup(),60000);
     setTimeout(()=>DB.autoBackup(),5000);
+    Welcome.show();
+    await Notebook.init();
   },
 
   async loadS(){const sv=await DB.allS();Object.keys(this.s).forEach(k=>{if(sv[k]!==undefined)this.s[k]=sv[k]})},
@@ -1536,7 +1755,341 @@ doSearch(keyword){
     document.getElementById('searchNext').addEventListener('click',()=>this.navSearch(1));
   }
 };
+// ========== 欢迎弹窗模块 ==========
+const Welcome={
+  VERSION:'2.0.0',
+  STORAGE_KEY:'pager_welcome_version',
 
+  shouldShow(){
+    const lastVersion=localStorage.getItem(this.STORAGE_KEY);
+    return lastVersion!==this.VERSION;
+  },
+
+  show(){
+    if(!this.shouldShow())return;
+    const dialog=document.getElementById('welcomeDialog');
+    dialog.classList.add('show');
+    document.getElementById('welcomeOkBtn').addEventListener('click',()=>{
+      dialog.classList.remove('show');
+      localStorage.setItem(this.STORAGE_KEY,this.VERSION);
+    },{once:true});
+  }
+};
+// ========== 文字数据板模块 ==========
+const Notebook={
+  books:[],
+  currentBookId:null,
+  saveTimer:null,
+
+  async init(){
+    this.books=await DB.getAllBooks();
+    this.renderBookList();
+    this.bindEvents();
+  },
+
+  renderBookList(){
+    const list=document.getElementById('bookList');
+    list.innerHTML='';
+    this.books.forEach(book=>{
+      const item=document.createElement('div');
+      item.className='notebook-book-item'+(book.id===this.currentBookId?' active':'');
+      item.dataset.id=book.id;
+      item.innerHTML=`
+        <span class="notebook-book-name">${this.escapeHtml(book.title||'未命名')}</span>
+        <div class="notebook-book-actions">
+          <button class="notebook-book-action" data-action="rename">✏</button>
+          <button class="notebook-book-action danger" data-action="delete">🗑</button>
+        </div>
+      `;
+      item.addEventListener('click',e=>{
+        if(e.target.closest('.notebook-book-action'))return;
+        this.selectBook(book.id);
+      });
+      item.querySelector('[data-action="rename"]').addEventListener('click',e=>{
+        e.stopPropagation();
+        this.renameBook(book.id);
+      });
+      item.querySelector('[data-action="delete"]').addEventListener('click',e=>{
+        e.stopPropagation();
+        this.deleteBook(book.id);
+      });
+      list.appendChild(item);
+    });
+    this.updateEmptyState();
+  },
+
+  escapeHtml(str){
+    const div=document.createElement('div');
+    div.textContent=str;
+    return div.innerHTML;
+  },
+
+  updateEmptyState(){
+    const empty=document.getElementById('notebookEmpty');
+    const content=document.getElementById('notebookContent');
+    if(this.books.length===0||this.currentBookId===null){
+      empty.style.display='flex';
+      content.style.display='none';
+    }else{
+      empty.style.display='none';
+      content.style.display='flex';
+    }
+  },
+
+  async selectBook(id){
+    // 保存当前书本
+    if(this.currentBookId!==null){
+      await this.saveCurrentBook();
+    }
+    this.currentBookId=id;
+    const book=this.books.find(b=>b.id===id);
+    if(!book)return;
+
+    document.getElementById('bookTitleInput').value=book.title||'';
+    document.getElementById('bookTextarea').value=book.content||'';
+    this.updateCharCount();
+    this.renderBookmarks(book.bookmarks||[]);
+    this.renderBookList();
+    this.updateEmptyState();
+  },
+
+  renderBookmarks(bookmarks){
+    const container=document.getElementById('bookmarksContainer');
+    container.innerHTML='';
+    bookmarks.forEach((bm,idx)=>{
+      const item=document.createElement('div');
+      item.className='bookmark-item';
+      item.dataset.pos=bm.position;
+      item.innerHTML=`
+        <span class="bookmark-name">${this.escapeHtml(bm.name)}</span>
+        <span class="bookmark-del" data-idx="${idx}">✕</span>
+      `;
+      item.addEventListener('click',e=>{
+        if(e.target.classList.contains('bookmark-del')){
+          this.deleteBookmark(idx);
+          return;
+        }
+        this.jumpToBookmark(bm.position);
+      });
+      container.appendChild(item);
+    });
+    const addBtn=document.createElement('button');
+    addBtn.className='add-bookmark-btn';
+    addBtn.id='addBookmarkBtn';
+    addBtn.textContent='+';
+    addBtn.addEventListener('click',()=>this.showAddBookmarkDialog());
+    container.appendChild(addBtn);
+  },
+
+  jumpToBookmark(pos){
+    const textarea=document.getElementById('bookTextarea');
+    textarea.focus();
+    textarea.setSelectionRange(pos,pos);
+    // 滚动到位置
+    const lineHeight=parseInt(getComputedStyle(textarea).lineHeight)||20;
+    const text=textarea.value.substring(0,pos);
+    const lines=text.split('\n').length;
+    textarea.scrollTop=(lines-3)*lineHeight;
+    // 高亮效果
+    document.querySelectorAll('.bookmark-item').forEach(item=>{
+      item.classList.toggle('active',parseInt(item.dataset.pos)===pos);
+    });
+    setTimeout(()=>{
+      document.querySelectorAll('.bookmark-item').forEach(item=>item.classList.remove('active'));
+    },1500);
+  },
+
+  showAddBookmarkDialog(){
+    const dialog=document.getElementById('bookmarkDialog');
+    const input=document.getElementById('bookmarkNameInput');
+    document.getElementById('bookmarkDialogTitle').textContent='添加书签';
+    input.value='';
+    dialog.classList.add('show');
+    setTimeout(()=>input.focus(),100);
+  },
+
+  async addBookmark(name){
+    const book=this.books.find(b=>b.id===this.currentBookId);
+    if(!book)return;
+    const textarea=document.getElementById('bookTextarea');
+    const position=textarea.selectionStart;
+    if(!book.bookmarks)book.bookmarks=[];
+    book.bookmarks.push({name,position});
+    await DB.updateBook(book);
+    this.renderBookmarks(book.bookmarks);
+    showToast('书签已添加');
+  },
+
+  async deleteBookmark(idx){
+    const book=this.books.find(b=>b.id===this.currentBookId);
+    if(!book||!book.bookmarks)return;
+    book.bookmarks.splice(idx,1);
+    await DB.updateBook(book);
+    this.renderBookmarks(book.bookmarks);
+    showToast('书签已删除');
+  },
+
+  async addNewBook(){
+    const book={
+      title:'新书本 '+(this.books.length+1),
+      content:'',
+      bookmarks:[],
+      createTime:Date.now(),
+      updateTime:Date.now()
+    };
+    const id=await DB.addBook(book);
+    book.id=id;
+    this.books.push(book);
+    this.selectBook(id);
+    showToast('已创建新书本');
+  },
+
+  renameBook(id){
+    const book=this.books.find(b=>b.id===id);
+    if(!book)return;
+    const dialog=document.getElementById('bookmarkDialog');
+    const input=document.getElementById('bookmarkNameInput');
+    document.getElementById('bookmarkDialogTitle').textContent='重命名书本';
+    input.value=book.title||'';
+    dialog.classList.add('show');
+    dialog.dataset.mode='rename';
+    dialog.dataset.bookId=id;
+    setTimeout(()=>{input.focus();input.select()},100);
+  },
+
+  async doRename(id,newName){
+    const book=this.books.find(b=>b.id===id);
+    if(!book)return;
+    book.title=newName;
+    book.updateTime=Date.now();
+    await DB.updateBook(book);
+    if(this.currentBookId===id){
+      document.getElementById('bookTitleInput').value=newName;
+    }
+    this.renderBookList();
+    showToast('已重命名');
+  },
+
+  deleteBook(id){
+    showConfirm('确定删除这本书？内容将无法恢复！',async()=>{
+      await DB.deleteBook(id);
+      this.books=this.books.filter(b=>b.id!==id);
+      if(this.currentBookId===id){
+        this.currentBookId=this.books.length>0?this.books[0].id:null;
+        if(this.currentBookId){
+          this.selectBook(this.currentBookId);
+        }
+      }
+      this.renderBookList();
+      this.updateEmptyState();
+      showToast('书本已删除');
+    },true);
+  },
+
+  async saveCurrentBook(){
+    if(this.currentBookId===null)return;
+    const book=this.books.find(b=>b.id===this.currentBookId);
+    if(!book)return;
+    book.title=document.getElementById('bookTitleInput').value.trim()||'未命名';
+    book.content=document.getElementById('bookTextarea').value;
+    book.updateTime=Date.now();
+    await DB.updateBook(book);
+    document.getElementById('saveStatus').textContent='已保存';
+    this.renderBookList();
+  },
+
+  scheduleSave(){
+    document.getElementById('saveStatus').textContent='保存中...';
+    clearTimeout(this.saveTimer);
+    this.saveTimer=setTimeout(()=>this.saveCurrentBook(),1000);
+  },
+
+  updateCharCount(){
+    const text=document.getElementById('bookTextarea').value;
+    document.getElementById('charCount').textContent='字数: '+text.length;
+  },
+
+  async exportCurrentBook(){
+    const book=this.books.find(b=>b.id===this.currentBookId);
+    if(!book){showToast('请先选择书本');return}
+    await this.saveCurrentBook();
+
+    let txt='═══════════════════════════════\n';
+    txt+='  '+book.title+'\n';
+    txt+='  导出时间: '+new Date().toLocaleString()+'\n';
+    txt+='═══════════════════════════════\n\n';
+    txt+=book.content||'（空白）';
+    txt+='\n\n═══════════════════════════════\n';
+    txt+='  字数: '+(book.content||'').length+'\n';
+    if(book.bookmarks&&book.bookmarks.length>0){
+      txt+='  书签: '+book.bookmarks.map(b=>b.name).join(', ')+'\n';
+    }
+    txt+='═══════════════════════════════\n';
+
+    const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+    const fname=(book.title||'笔记')+'_'+new Date().toISOString().slice(0,10)+'.txt';
+
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([blob],fname)]})){
+      try{
+        await navigator.share({files:[new File([blob],fname,{type:'text/plain'})],title:fname});
+        showToast('已分享');return;
+      }catch(e){if(e.name==='AbortError')return}
+    }
+    try{
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;a.download=fname;a.style.display='none';
+      document.body.appendChild(a);a.click();
+      setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url)},1000);
+      showToast('已导出');
+    }catch(e){
+      try{await navigator.clipboard.writeText(txt);showToast('已复制到剪贴板')}
+      catch(e2){showToast('导出失败')}
+    }
+  },
+
+  bindEvents(){
+    // 打开面板
+    document.getElementById('notebookBtn').addEventListener('click',()=>{
+      document.getElementById('notebookPanel').classList.add('show');
+    });
+    // 关闭面板
+    document.getElementById('notebookClose').addEventListener('click',async()=>{
+      await this.saveCurrentBook();
+      document.getElementById('notebookPanel').classList.remove('show');
+    });
+    // 添加书本
+    document.getElementById('addBookBtn').addEventListener('click',()=>this.addNewBook());
+    // 标题输入
+    document.getElementById('bookTitleInput').addEventListener('input',()=>this.scheduleSave());
+    // 内容输入
+    document.getElementById('bookTextarea').addEventListener('input',()=>{
+      this.updateCharCount();
+      this.scheduleSave();
+    });
+    // 导出按钮
+    document.getElementById('exportBookBtn').addEventListener('click',()=>this.exportCurrentBook());
+    // 书签弹窗
+    document.getElementById('bookmarkCancel').addEventListener('click',()=>{
+      document.getElementById('bookmarkDialog').classList.remove('show');
+      delete document.getElementById('bookmarkDialog').dataset.mode;
+      delete document.getElementById('bookmarkDialog').dataset.bookId;
+    });
+    document.getElementById('bookmarkOk').addEventListener('click',()=>{
+      const dialog=document.getElementById('bookmarkDialog');
+      const name=document.getElementById('bookmarkNameInput').value.trim();
+      if(!name){showToast('请输入名称');return}
+      if(dialog.dataset.mode==='rename'){
+        this.doRename(parseInt(dialog.dataset.bookId),name);
+      }else{
+        this.addBookmark(name);
+      }
+      dialog.classList.remove('show');
+      delete dialog.dataset.mode;
+      delete dialog.dataset.bookId;
+    });
+  }
+};
 document.addEventListener('DOMContentLoaded',()=>{App.init().catch(e=>{console.error(e);showToast('初始化失败')})});
 </script>
 </body>
