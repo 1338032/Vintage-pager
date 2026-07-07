@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>复古传呼机</title>
+<title>复古寻呼机</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <style>
 @font-face {
   font-family: 'RetroFont';
@@ -89,7 +90,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
 .search-close{width:32px;height:32px;border:1px solid var(--bor);background:transparent;color:var(--td);border-radius:6px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
 .search-info{font-size:11px;color:var(--td);white-space:nowrap}
 .search-nav{display:flex;gap:4px}
-.search-nav button{width:28px;height:28px;border:1px solid var(--bor);background:transparent;color:var(--td);border-radius:4px;cursor:pointer;font-size:12px}
+.search-nav button{width:28px;height:28px;border:1px solid var(--bor);background:transparent;color:var(--td);border-radius:4px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;transition:all .2s} .search-nav button:active{background:var(--acd);transform:scale(.95)}
 .message-bubble.highlight{outline:2px solid var(--ac);outline-offset:2px;background:var(--acd)!important}
 .signal-bars{display:flex;align-items:flex-end;gap:1px;height:14px}
 .signal-bar{width:3px;background:var(--ac);border-radius:1px}
@@ -147,11 +148,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
 .send-btn:active{background:var(--ac);color:var(--bg1);transform:scale(.95)}
 
 /* 撤回按钮 */
-.undo-btn{position:fixed;bottom:140px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--ac);background:var(--bg2);color:var(--ac);font-size:18px;cursor:pointer;z-index:100;display:none;align-items:center;justify-content:center;box-shadow:0 2px 10px var(--shd);transition:all .2s}
+.undo-btn{position:fixed;bottom:190px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--ac);background:var(--bg2);color:var(--ac);font-size:18px;cursor:pointer;z-index:100;display:none;align-items:center;justify-content:center;box-shadow:0 2px 10px var(--shd);transition:all .2s}
 .undo-btn.show{display:flex}
 .undo-btn:active{transform:scale(.9);background:var(--acd)}
 .undo-badge{position:absolute;top:-4px;right:-4px;background:var(--ac);color:var(--bg1);font-size:9px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold}
-.scroll-bottom-btn{position:fixed;bottom:140px;left:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--ac);background:var(--bg2);color:var(--ac);font-size:18px;cursor:pointer;z-index:100;display:none;align-items:center;justify-content:center;box-shadow:0 2px 10px var(--shd);transition:all .2s}
+.scroll-top-btn{position:fixed;bottom:240px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--ac);background:var(--bg2);color:var(--ac);font-size:18px;cursor:pointer;z-index:100;display:none;align-items:center;justify-content:center;box-shadow:0 2px 10px var(--shd);transition:all .2s}
+.scroll-top-btn.show{display:flex}
+.scroll-top-btn:active{transform:scale(.9);background:var(--acd)}
+.scroll-bottom-btn{position:fixed;bottom:140px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--ac);background:var(--bg2);color:var(--ac);font-size:18px;cursor:pointer;z-index:100;display:none;align-items:center;justify-content:center;box-shadow:0 2px 10px var(--shd);transition:all .2s}
 .scroll-bottom-btn.show{display:flex}
 .scroll-bottom-btn:active{transform:scale(.9);background:var(--acd)}
 /* 设置面板 */
@@ -363,7 +367,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
 
 @supports(padding-bottom:env(safe-area-inset-bottom)){.input-area{padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
 
-/* ===== 传呼机外壳样式 ===== */
+/* ===== 寻呼机外壳样式 ===== */
 
 /* 默认：无外壳 */
 .pager-container.skin-default{}
@@ -593,20 +597,59 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
 .anim-option .anim-icon{font-size:16px;margin-bottom:2px;display:block}
 .anim-option.active{border-color:var(--ac);color:var(--ac);background:var(--acd)}
 .anim-option:active{transform:scale(.95)}
+/* ===== 启动页样式 ===== */
+.boot-screen{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg1);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s ease-out}
+.boot-screen.fade-out{opacity:0;pointer-events:none}
+.boot-logo{font-size:64px;margin-bottom:16px;opacity:0;animation:bootLogoIn .8s ease-out .3s forwards;font-family:'RetroFont',monospace;color:var(--ac);text-shadow:0 0 20px var(--shd)}
+@keyframes bootLogoIn{from{opacity:0;transform:scale(.5) rotate(-10deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.boot-title{font-size:22px;color:var(--t1);letter-spacing:6px;margin-bottom:6px;opacity:0;animation:bootTextIn .6s ease-out .8s forwards}
+.boot-subtitle{font-size:11px;color:var(--td);letter-spacing:3px;margin-bottom:36px;opacity:0;animation:bootTextIn .6s ease-out 1s forwards}
+@keyframes bootTextIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.boot-loader{width:200px;margin-bottom:16px;opacity:0;animation:bootTextIn .6s ease-out 1.2s forwards}
+.boot-loader-track{width:100%;height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;border:1px solid var(--bor)}
+.boot-loader-bar{width:0%;height:100%;background:var(--ac);border-radius:2px;transition:width .3s linear;box-shadow:0 0 8px var(--ac)}
+.boot-status{font-size:10px;color:var(--td);letter-spacing:2px;height:16px;opacity:0;animation:bootTextIn .6s ease-out 1.4s forwards}
+.boot-log{margin-top:20px;width:220px;opacity:0;animation:bootTextIn .6s ease-out 1.6s forwards}
+.boot-log-line{font-size:9px;color:var(--td);letter-spacing:1px;line-height:1.8;opacity:0;transform:translateX(-5px);transition:all .3s ease-out}
+.boot-log-line.show{opacity:.7;transform:translateX(0)}
+.boot-log-line.done{color:var(--ac);opacity:1}
+.boot-log-prefix{color:var(--ac);margin-right:4px}
+.boot-blink{display:inline-block;animation:blink .6s infinite}
+/* ===== 字体颜色设置 ===== */
+.font-color-section .color-picker-row{margin-bottom:8px}
 </style>
 </head>
 <body data-theme="black">
+<div class="boot-screen" id="bootScreen">
+  <div class="boot-logo"><i class="bi bi-phone-vibrate"></i></div>
+  <div class="boot-title">复 古 寻 呼 机</div>
+  <div class="boot-subtitle">RETRO PAGER v2.0</div>
+  <div class="boot-loader">
+    <div class="boot-loader-track">
+      <div class="boot-loader-bar" id="bootBar"></div>
+    </div>
+  </div>
+  <div class="boot-status" id="bootStatus">INITIALIZING...</div>
+  <div class="boot-log" id="bootLog">
+    <div class="boot-log-line" id="bootLog0"><span class="boot-log-prefix">&gt;</span> SYSTEM CHECK</div>
+    <div class="boot-log-line" id="bootLog1"><span class="boot-log-prefix">&gt;</span> LOAD DATABASE</div>
+    <div class="boot-log-line" id="bootLog2"><span class="boot-log-prefix">&gt;</span> LOAD SETTINGS</div>
+    <div class="boot-log-line" id="bootLog3"><span class="boot-log-prefix">&gt;</span> RENDER MESSAGES</div>
+    <div class="boot-log-line" id="bootLog4"><span class="boot-log-prefix">&gt;</span> LOAD NOTEBOOK</div>
+    <div class="boot-log-line" id="bootLog5"><span class="boot-log-prefix">&gt;</span> READY <span class="boot-blink">_</span></div>
+  </div>
+</div>
 <div class="crt-overlay"></div>
 <div class="noise-overlay"></div>
 
-<div class="pager-container flicker" id="pagerContainer">
+<div class="pager-container flicker" id="pagerContainer" style="visibility:hidden">
   <div class="antenna"></div>
   <div class="screw tl"></div><div class="screw tr"></div>
   <div class="screw bl"></div><div class="screw br"></div>
   <div class="top-bar">
     <div class="top-left-btns">
-      <button class="settings-btn" id="settingsBtn">⚙</button>
-      <button class="notebook-btn" id="notebookBtn">📖</button>
+      <button class="settings-btn" id="settingsBtn"><i class="bi bi-gear"></i></button>
+      <button class="notebook-btn" id="notebookBtn"><i class="bi bi-journal-text"></i></button>
     </div>
     <div class="top-title">PAGER</div>
     <div class="top-signal">
@@ -619,14 +662,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
     <input type="text" class="search-input" id="searchInput" placeholder="搜索消息...">
     <span class="search-info" id="searchInfo"></span>
     <div class="search-nav">
-      <button id="searchPrev">▲</button>
-      <button id="searchNext">▼</button>
+      <button id="searchPrev"><i class="bi bi-chevron-up"></i></button>
+<button id="searchNext"><i class="bi bi-chevron-down"></i></button>
     </div>
-    <button class="search-close" id="searchClose">✕</button>
+    <button class="search-close" id="searchClose"><i class="bi bi-x"></i></button>
   </div>
   <div class="chat-area" id="chatArea">
     <div class="chat-bg" id="chatBg"></div>
-    <div class="chat-messages" id="chatMessages"></div>
+    <div id="loadMoreIndicator" style="display:none;text-align:center;padding:10px;color:var(--td);font-size:11px">加载中...</div>
+<div class="chat-messages" id="chatMessages"></div>
   </div>
 
   <div class="input-area" id="inputArea">
@@ -635,24 +679,25 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
       <button class="sender-option" id="senderOther" data-sender="other">对方</button>
     </div>
     <div class="time-row">
-      <button class="time-toggle" id="timeToggle">🕐 自定义时间</button>
+      <button class="time-toggle" id="timeToggle"><i class="bi bi-clock"></i> 自定义时间</button>
       <input type="datetime-local" class="time-input" id="customTimeInput" disabled>
     </div>
     <div class="input-row">
       <textarea class="msg-input" id="msgInput" placeholder="输入消息..." rows="1"></textarea>
-      <button class="send-btn" id="sendBtn">▶</button>
+      <button class="send-btn" id="sendBtn"><i class="bi bi-send-fill"></i></button>
     </div>
   </div>
 </div>
 
 <!-- 撤回按钮 -->
-<button class="undo-btn" id="undoBtn">↩<span class="undo-badge" id="undoBadge">0</span></button>
-<button class="scroll-bottom-btn" id="scrollBottomBtn">⬇</button>
+<button class="undo-btn" id="undoBtn"><i class="bi bi-arrow-counterclockwise"></i><span class="undo-badge" id="undoBadge">0</span></button>
+<button class="scroll-bottom-btn" id="scrollBottomBtn"><i class="bi bi-arrow-down"></i></button>
+<button class="scroll-top-btn" id="scrollTopBtn"><i class="bi bi-arrow-up"></i></button>
 <!-- 设置面板 -->
 <div class="settings-panel" id="settingsPanel">
   <div class="panel-header">
     <span class="panel-title">设 置</span>
-    <button class="panel-close" id="panelClose">✕</button>
+    <button class="panel-close" id="panelClose"><i class="bi bi-x"></i></button>
   </div>
   <div class="panel-tabs">
     <div class="panel-tab active" data-tab="character">人 物</div>
@@ -679,33 +724,33 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
       </div>
       <div class="setting-section">
         <div class="setting-label">聊天背景图</div>
-        <div class="upload-area" id="bgUploadArea"><div class="upload-icon">📁</div><div>点击上传背景图片</div></div>
+        <div class="upload-area" id="bgUploadArea"><div class="upload-icon"><i class="bi bi-folder-plus"></i></div><div>点击上传背景图片</div></div>
         <input type="file" accept="image/*" id="bgFileInput" style="display:none">
         <img id="bgPreview" class="bg-preview" style="display:none">
         <button id="clearBgBtn" class="clear-bg-btn" style="display:none">清除背景</button>
       </div>
       <div class="setting-section">
-        <div class="setting-label">传呼机外壳</div>
+        <div class="setting-label">寻呼机外壳</div>
         <div class="skin-grid">
-          <div class="skin-option active" data-skin="default"><span class="skin-icon">📟</span>默认</div>
-          <div class="skin-option" data-skin="classic"><span class="skin-icon">📺</span>经典</div>
-          <div class="skin-option" data-skin="rounded"><span class="skin-icon">🔘</span>圆润</div>
-          <div class="skin-option" data-skin="flip"><span class="skin-icon">📱</span>翻盖</div>
-          <div class="skin-option" data-skin="retro"><span class="skin-icon">📡</span>复古</div>
-          <div class="skin-option" data-skin="cyber"><span class="skin-icon">💠</span>赛博</div>
-          <div class="skin-option" data-skin="minimal"><span class="skin-icon">◻️</span>极简</div>
+          <div class="skin-option active" data-skin="default"><span class="skin-icon"><i class="bi bi-phone"></i></span>默认</div>
+          <div class="skin-option" data-skin="classic"><span class="skin-icon"><i class="bi bi-tv"></i></span>经典</div>
+          <div class="skin-option" data-skin="rounded"><span class="skin-icon"><i class="bi bi-circle"></i></span>圆润</div>
+          <div class="skin-option" data-skin="flip"><span class="skin-icon"><i class="bi bi-phone-flip"></i></span>翻盖</div>
+          <div class="skin-option" data-skin="retro"><span class="skin-icon"><i class="bi bi-broadcast"></i></span>复古</div>
+          <div class="skin-option" data-skin="cyber"><span class="skin-icon"><i class="bi bi-diamond-half"></i></span>赛博</div>
+          <div class="skin-option" data-skin="minimal"><span class="skin-icon"><i class="bi bi-square"></i></span>极简</div>
         </div>
       </div>
       <div class="setting-section">
         <div class="setting-label">气泡动画</div>
         <div class="anim-grid">
-          <div class="anim-option active" data-anim="default"><span class="anim-icon">↑</span>上浮</div>
-          <div class="anim-option" data-anim="slide"><span class="anim-icon">←→</span>滑入</div>
-          <div class="anim-option" data-anim="bounce"><span class="anim-icon">🏀</span>弹跳</div>
-          <div class="anim-option" data-anim="pop"><span class="anim-icon">💥</span>弹出</div>
-          <div class="anim-option" data-anim="flip"><span class="anim-icon">🔄</span>翻转</div>
-          <div class="anim-option" data-anim="glitch"><span class="anim-icon">⚡</span>故障</div>
-          <div class="anim-option" data-anim="fade"><span class="anim-icon">🌫</span>淡入</div>
+          <div class="anim-option active" data-anim="default"><span class="anim-icon"><i class="bi bi-arrow-up"></i></span>上浮</div>
+          <div class="anim-option" data-anim="slide"><span class="anim-icon"><i class="bi bi-arrows-expand"></i></span>滑入</div>
+          <div class="anim-option" data-anim="bounce"><span class="anim-icon"><i class="bi bi-arrow-down-up"></i></span>弹跳</div>
+          <div class="anim-option" data-anim="pop"><span class="anim-icon"><i class="bi bi-asterisk"></i></span>弹出</div>
+          <div class="anim-option" data-anim="flip"><span class="anim-icon"><i class="bi bi-arrow-repeat"></i></span>翻转</div>
+          <div class="anim-option" data-anim="glitch"><span class="anim-icon"><i class="bi bi-lightning"></i></span>故障</div>
+          <div class="anim-option" data-anim="fade"><span class="anim-icon"><i class="bi bi-clouds"></i></span>淡入</div>
         </div>
       </div>
       <div class="setting-section">
@@ -740,6 +785,30 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
         </div>
       </div>
       <div class="setting-section">
+        <div class="setting-label">统一文字颜色</div>
+        <div class="color-picker-row">
+          <div class="color-preview" id="unifiedTextColorPreview" style="background:#00ff41"></div>
+          <input type="color" class="color-input-hidden" id="unifiedTextColor" value="#00ff41">
+          <span style="font-size:12px;color:var(--td)">同时修改双方文字颜色</span>
+        </div>
+      </div>
+      <div class="setting-section font-color-section">
+        <div class="setting-label">我方文字颜色</div>
+        <div class="color-picker-row">
+          <div class="color-preview" id="myTextColorPreview" style="background:#00ff41"></div>
+          <input type="color" class="color-input-hidden" id="myTextColor" value="#00ff41">
+          <span style="font-size:12px;color:var(--td)">点击色块修改</span>
+        </div>
+      </div>
+      <div class="setting-section font-color-section">
+        <div class="setting-label">对方文字颜色</div>
+        <div class="color-picker-row">
+          <div class="color-preview" id="otherTextColorPreview" style="background:#00ff41"></div>
+          <input type="color" class="color-input-hidden" id="otherTextColor" value="#00ff41">
+          <span style="font-size:12px;color:var(--td)">点击色块修改</span>
+        </div>
+      </div>
+      <div class="setting-section">
         <div class="setting-label">打字机效果</div>
         <div class="typewriter-row">
           <button class="typewriter-toggle" id="twToggle">关闭</button>
@@ -749,10 +818,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
       </div>
     </div>
     <div class="tab-page" id="tabData">
-      <div class="setting-section"><button class="setting-btn" id="searchBtn">🔍 搜索聊天记录</button></div>
-      <div class="setting-section"><button class="setting-btn" id="exportBtn">📤 导出所有数据(JSON)</button></div>
-      <div class="setting-section"><button class="setting-btn" id="exportTxtBtn">📄 导出聊天记录(TXT)</button></div>
-      <div class="setting-section"><button class="setting-btn" id="importBtn">📥 导入所有数据</button><input type="file" accept=".json" id="importFileInput" style="display:none"></div>
+      <div class="setting-section"><button class="setting-btn" id="searchBtn"><i class="bi bi-search"></i> 搜索聊天记录</button></div>
+      <div class="setting-section"><button class="setting-btn" id="exportBtn"><i class="bi bi-box-arrow-up"></i> 导出所有数据(JSON)</button></div>
+      <div class="setting-section"><button class="setting-btn" id="exportTxtBtn"><i class="bi bi-file-text"></i> 导出聊天记录(TXT)</button></div>
+      <div class="setting-section"><button class="setting-btn" id="importBtn"><i class="bi bi-box-arrow-in-down"></i> 导入所有数据</button><input type="file" accept=".json" id="importFileInput" style="display:none"></div>
       <div class="setting-section">
         <div class="setting-label">选择性删除消息</div>
         <div class="delete-range">
@@ -760,9 +829,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
           <input type="number" class="delete-range-input" id="deleteCount" value="5" min="1" max="9999">
           <span class="delete-range-label">轮消息</span>
         </div>
-        <button class="setting-btn danger" id="deleteRangeBtn">🗑 删除选定消息</button>
+        <button class="setting-btn danger" id="deleteRangeBtn"><i class="bi bi-trash"></i> 删除选定消息</button>
       </div>
-      <div class="setting-section"><button class="setting-btn danger" id="clearAllBtn">⚠ 清除所有数据</button></div>
+      <div class="setting-section"><button class="setting-btn danger" id="clearMsgBtn"><i class="bi bi-trash"></i> 清除所有聊天记录</button></div>
+      <div class="setting-section"><button class="setting-btn danger" id="clearAllBtn"><i class="bi bi-exclamation-triangle"></i> 清除所有数据</button></div>
     </div>
   </div>
 </div>
@@ -789,26 +859,26 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
 <!-- 文字数据板 -->
 <div class="notebook-panel" id="notebookPanel">
   <div class="notebook-header">
-    <span class="notebook-title">📖 文字数据板</span>
-    <button class="notebook-close" id="notebookClose">✕</button>
+    <span class="notebook-title"><i class="bi bi-journal-text"></i> 文字数据板</span>
+    <button class="notebook-close" id="notebookClose"><i class="bi bi-x"></i></button>
   </div>
   <div class="notebook-body">
     <div class="notebook-sidebar">
       <div class="notebook-sidebar-header">
         <span class="notebook-sidebar-title">书本列表</span>
-        <button class="notebook-add-book" id="addBookBtn">+</button>
+        <button class="notebook-add-book" id="addBookBtn"><i class="bi bi-plus"></i></button>
       </div>
       <div class="notebook-book-list" id="bookList"></div>
     </div>
     <div class="notebook-main" id="notebookMain">
       <div class="notebook-empty" id="notebookEmpty">
-        <div class="notebook-empty-icon">📚</div>
+        <div class="notebook-empty-icon"><i class="bi bi-book"></i></div>
         <div>点击 + 创建你的第一本书</div>
       </div>
-      <div id="notebookContent" style="display:none;flex:1;display:none;flex-direction:column;overflow:hidden">
+      <div id="notebookContent" style="display:none;flex-direction:column;overflow:hidden">
         <div class="notebook-content-header">
           <input type="text" class="notebook-content-title" id="bookTitleInput" placeholder="书本标题">
-          <button class="notebook-export-btn" id="exportBookBtn">📄导出</button>
+          <button class="notebook-export-btn" id="exportBookBtn"><i class="bi bi-file-earmark-arrow-up"></i> 导出</button>
         </div>
         <div class="notebook-bookmarks" id="bookmarksContainer">
           <button class="add-bookmark-btn" id="addBookmarkBtn">+</button>
@@ -839,12 +909,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
 <!-- 欢迎弹窗 -->
 <div class="welcome-dialog" id="welcomeDialog">
   <div class="welcome-box">
-    <div class="welcome-icon">📟</div>
-    <div class="welcome-title">复古传呼机</div>
+    <div class="welcome-icon"><i class="bi bi-phone-vibrate"></i></div>
+    <div class="welcome-title">复古寻呼机</div>
     <div class="welcome-version">Version 2.0.0</div>
     <div class="welcome-content">
       <div class="welcome-section">
-        <div class="welcome-section-title">✨ 新功能</div>
+        <div class="welcome-section-title"><i class="bi bi-stars"></i> 新功能</div>
         <ul class="welcome-section-list">
           <li>文字数据板 - 记录故事大纲</li>
           <li>多书本管理 - 创建多个笔记</li>
@@ -854,15 +924,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
         </ul>
       </div>
       <div class="welcome-section">
-        <div class="welcome-section-title">🎨 外观优化</div>
+        <div class="welcome-section-title"><i class="bi bi-palette"></i> 外观优化</div>
         <ul class="welcome-section-list">
-          <li>7种传呼机外壳样式</li>
+          <li>7种寻呼机外壳样式</li>
           <li>7种气泡动画效果</li>
           <li>5种主题色调</li>
         </ul>
       </div>
       <div class="welcome-section">
-        <div class="welcome-section-title">💾 数据管理</div>
+        <div class="welcome-section-title"><i class="bi bi-hdd"></i> 数据管理</div>
         <ul class="welcome-section-list">
           <li>自动保存 & 备份恢复</li>
           <li>导出JSON/TXT格式</li>
@@ -870,7 +940,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
         </ul>
       </div>
     </div>
-    <div class="welcome-author">Made with ❤ by 心田</div>
+    <div class="welcome-author">Made with <i class="bi bi-heart-fill" style="color:var(--ac)"></i> by 心田</div>
     <button class="welcome-btn" id="welcomeOkBtn">开始使用</button>
   </div>
 </div>
@@ -958,6 +1028,23 @@ const DB={
         cur.onsuccess=e=>{const cc=e.target.result;if(cc&&c<n){msgs.unshift(cc.value);c++;cc.continue()}else res({messages:msgs,hidden})};
         cur.onerror=rej;
       };
+    });
+  },
+  async getPage(offset,limit){
+    return new Promise((res,rej)=>{
+      const s=this._s('messages','readonly');
+      const all=s.getAll();
+      all.onsuccess=()=>{
+        const arr=all.result;
+        arr.sort((a,b)=>a.timestamp-b.timestamp);
+        const total=arr.length;
+        const start=Math.max(0,total-offset-limit);
+        const end=total-offset;
+        if(start>=end){res({messages:[],total,hasMore:false});return}
+        const slice=arr.slice(start,end);
+        res({messages:slice,total,hasMore:start>0});
+      };
+      all.onerror=rej;
     });
   },
   async delFirst(n){
@@ -1060,8 +1147,8 @@ function showConfirm(text,onOk,danger=false){
 // ========== App ==========
 const App={
   sender:'me',
-  s:{myName:'我',otherName:'对方',myNote:'',otherNote:'',theme:'black',bgImage:'',bubbleShape:'round',bubbleSize:14,myBubbleColor:'#003300',otherBubbleColor:'#1a2a1a',typewriter:false,twSpeed:50,skin:'default',msgAnim:'default'},
-  VIS:30,allLoaded:false,
+  s:{myName:'我',otherName:'对方',myNote:'',otherNote:'',theme:'black',bgImage:'',bubbleShape:'round',bubbleSize:14,myBubbleColor:'#003300',otherBubbleColor:'#1a2a1a',myTextColor:'#00ff41',otherTextColor:'#00ff41',typewriter:false,twSpeed:50,skin:'default',msgAnim:'default'},
+  PAGE_SIZE:60,loadedCount:0,totalCount:0,allLoaded:false,isLoadingMore:false,
   multiMode:false,selectedIds:new Set(),
   searchResults:[],searchIdx:-1,
   longTimer:null,longFired:false,
@@ -1073,25 +1160,91 @@ const App={
   twQueue:[],twRunning:false,
 
   async init(){
-    await DB.init();
-    const count=await DB.count();
-    if(count===0){
-      const backup=DB.restoreFromBackup();
-      if(backup&&backup.messages&&backup.messages.length>0){
-        await DB.importAll(backup);
-        showToast('已从备份恢复数据');
+    const bar=document.getElementById('bootBar');
+    const status=document.getElementById('bootStatus');
+    const setProgress=(p,text)=>{bar.style.width=p+'%';if(text)status.textContent=text};
+    const showLog=(idx)=>{const el=document.getElementById('bootLog'+idx);if(el)el.classList.add('show')};
+    const doneLog=(idx)=>{const el=document.getElementById('bootLog'+idx);if(el){el.classList.add('done');el.classList.add('show')}};
+    const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
+
+    try{
+      // 阶段1：系统检查
+      showLog(0);
+      setProgress(5,'SYSTEM CHECK...');
+      await wait(800);
+      doneLog(0);
+      setProgress(15,'SYSTEM OK');
+      await wait(300);
+
+      // 阶段2：加载数据库
+      showLog(1);
+      setProgress(20,'LOADING DATABASE...');
+      await DB.init();
+      await wait(600);
+      const count=await DB.count();
+      if(count===0){
+        const backup=DB.restoreFromBackup();
+        if(backup&&backup.messages&&backup.messages.length>0){
+          await DB.importAll(backup);
+        }
       }
+      doneLog(1);
+      setProgress(40,'DATABASE READY');
+      await wait(400);
+
+      // 阶段3：加载设置
+      showLog(2);
+      setProgress(45,'LOADING SETTINGS...');
+      await this.loadS();
+      this.applyS();
+      await wait(700);
+      doneLog(2);
+      setProgress(60,'SETTINGS LOADED');
+      await wait(300);
+
+      // 阶段4：渲染消息
+      showLog(3);
+      setProgress(65,'RENDERING MESSAGES...');
+      await this.render();
+      this.bindAll();
+      await wait(800);
+      doneLog(3);
+      setProgress(80,'MESSAGES READY');
+      await wait(300);
+
+      // 阶段5：加载笔记本
+      showLog(4);
+      setProgress(85,'LOADING NOTEBOOK...');
+      await Notebook.init();
+      await wait(600);
+      doneLog(4);
+      setProgress(95,'NOTEBOOK READY');
+      await wait(400);
+
+      // 阶段6：完成
+      showLog(5);
+      doneLog(5);
+      setProgress(100,'SYSTEM READY');
+      document.getElementById('pagerContainer').style.visibility='visible';
+      this.updateTime();
+      setInterval(()=>this.updateTime(),30000);
+      setInterval(()=>DB.autoBackup(),60000);
+      setTimeout(()=>DB.autoBackup(),5000);
+
+      await wait(600);
+      const boot=document.getElementById('bootScreen');
+      boot.classList.add('fade-out');
+      setTimeout(()=>{boot.style.display='none';Welcome.show()},600);
+    }catch(e){
+      console.error(e);
+      setProgress(100,'ERROR: INIT FAILED');
+      status.style.color='#ff4444';
+      document.getElementById('pagerContainer').style.visibility='visible';
+      await wait(2000);
+      const boot=document.getElementById('bootScreen');
+      boot.classList.add('fade-out');
+      setTimeout(()=>{boot.style.display='none';showToast('初始化失败')},600);
     }
-    await this.loadS();
-    this.applyS();
-    await this.render();
-    this.bindAll();
-    this.updateTime();
-    setInterval(()=>this.updateTime(),30000);
-    setInterval(()=>DB.autoBackup(),60000);
-    setTimeout(()=>DB.autoBackup(),5000);
-    Welcome.show();
-    await Notebook.init();
   },
 
   async loadS(){const sv=await DB.allS();Object.keys(this.s).forEach(k=>{if(sv[k]!==undefined)this.s[k]=sv[k]})},
@@ -1121,6 +1274,10 @@ const App={
     twBtn.classList.toggle('active',s.typewriter);
     document.getElementById('twSpeed').value=s.twSpeed;
     document.getElementById('twSpeedVal').textContent=s.twSpeed+'ms';
+    document.getElementById('myTextColor').value=s.myTextColor||'#00ff41';
+    document.getElementById('myTextColorPreview').style.background=s.myTextColor||'#00ff41';
+    document.getElementById('otherTextColor').value=s.otherTextColor||'#00ff41';
+    document.getElementById('otherTextColorPreview').style.background=s.otherTextColor||'#00ff41';
     this.applyShape();this.applyColors();
     // 外壳
     this.applySkin();
@@ -1147,8 +1304,8 @@ const App={
   },
 
   applyColors(){
-    document.querySelectorAll('.message-wrapper.right .message-bubble').forEach(b=>b.style.background=this.s.myBubbleColor);
-    document.querySelectorAll('.message-wrapper.left .message-bubble').forEach(b=>b.style.background=this.s.otherBubbleColor);
+    document.querySelectorAll('.message-wrapper.right .message-bubble').forEach(b=>{b.style.background=this.s.myBubbleColor;b.style.color=this.s.myTextColor||'#00ff41'});
+    document.querySelectorAll('.message-wrapper.left .message-bubble').forEach(b=>{b.style.background=this.s.otherBubbleColor;b.style.color=this.s.otherTextColor||'#00ff41'});
   },
 
   fmtTime(ts){const d=new Date(ts),p=n=>String(n).padStart(2,'0');return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())},
@@ -1181,9 +1338,13 @@ const App={
         }
         showToast(`已恢复 ${action.msgs.length} 条消息`);
       }else if(action.type==='edit'){
-        await DB.update(action.id,action.oldText);
-        showToast('已撤回编辑');
-      }
+  try{
+    await DB.update(action.id,action.oldText);
+    showToast('已撤回编辑');
+  }catch(e){
+    showToast('该消息已被删除，无法撤回编辑');
+  }
+}
       this.allLoaded=false;
       await this.render();
     }catch(e){showToast('撤回失败')}
@@ -1233,13 +1394,14 @@ doSearch(keyword){
 
   // ===== 渲染 =====
   async render(){
-    const c=document.getElementById('chatMessages');c.innerHTML='';
-    const{messages,hidden}=await DB.getLatest(this.VIS);
-    if(hidden>0){
-      const ind=document.createElement('div');ind.className='collapsed-indicator';
-      ind.textContent=`▲ 还有 ${hidden} 条早期消息被隐藏 (点击加载)`;
-      ind.onclick=()=>this.loadAll();c.appendChild(ind);
-    }
+    const c=document.getElementById('chatMessages');
+    c.innerHTML='';
+    this.loadedCount=0;
+    this.allLoaded=false;
+    this.totalCount=await DB.count();
+    const{messages,total,hasMore}=await DB.getPage(0,this.PAGE_SIZE);
+    this.loadedCount=messages.length;
+    this.allLoaded=!hasMore;
     let lastDate='';
     messages.forEach(m=>{
       const d=new Date(m.timestamp);
@@ -1254,10 +1416,66 @@ doSearch(keyword){
     this.applyShape();this.applyColors();this.scrollBottom();
   },
 
+  async loadMore(){
+    if(this.allLoaded||this.isLoadingMore)return;
+    this.isLoadingMore=true;
+    const indicator=document.getElementById('loadMoreIndicator');
+    indicator.style.display='block';
+    try{
+      const chatArea=document.getElementById('chatArea');
+      const oldScrollHeight=chatArea.scrollHeight;
+      const{messages,total,hasMore}=await DB.getPage(this.loadedCount,this.PAGE_SIZE);
+      if(messages.length===0){this.allLoaded=true;indicator.style.display='none';this.isLoadingMore=false;return}
+      this.loadedCount+=messages.length;
+      this.allLoaded=!hasMore;
+      const c=document.getElementById('chatMessages');
+      const firstChild=c.firstChild;
+      const fragment=document.createDocumentFragment();
+      let lastDate='';
+      messages.forEach(m=>{
+        const d=new Date(m.timestamp);
+        const dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+        if(dateStr!==lastDate){
+          lastDate=dateStr;
+          const div=document.createElement('div');div.className='date-divider';
+          div.innerHTML='<span>'+dateStr+'</span>';fragment.appendChild(div);
+        }
+        const el=this.createEl(m);
+        el.style.animation='none';
+        fragment.appendChild(el);
+      });
+      c.insertBefore(fragment,firstChild);
+      this.removeDuplicateDateDividers();
+      this.applyShape();this.applyColors();
+      const newScrollHeight=chatArea.scrollHeight;
+      chatArea.scrollTop=newScrollHeight-oldScrollHeight;
+      if(this.allLoaded){showToast('已加载全部消息')}
+    }catch(e){
+      console.error('loadMore error:',e);
+      showToast('加载失败');
+    }finally{
+      indicator.style.display='none';
+      this.isLoadingMore=false;
+    }
+  },
+
+  removeDuplicateDateDividers(){
+    const c=document.getElementById('chatMessages');
+    const dividers=c.querySelectorAll('.date-divider');
+    let lastText='';
+    dividers.forEach(d=>{
+      const text=d.textContent.trim();
+      if(text===lastText){d.remove()}
+      else{lastText=text}
+    });
+  },
+
   async loadAll(){
     const c=document.getElementById('chatMessages');c.innerHTML='';
+    const allMsgs=await DB.getAll();
+    allMsgs.sort((a,b)=>a.timestamp-b.timestamp);
     let lastDate='';
-    (await DB.getAll()).forEach(m=>{
+    allMsgs.forEach(m=>{
       const d=new Date(m.timestamp);
       const dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       if(dateStr!==lastDate){
@@ -1267,7 +1485,11 @@ doSearch(keyword){
       }
       c.appendChild(this.createEl(m));
     });
-    this.applyShape();this.applyColors();this.allLoaded=true;showToast('已加载所有消息');
+    this.applyShape();this.applyColors();
+    this.allLoaded=true;
+    this.loadedCount=allMsgs.length;
+    this.totalCount=allMsgs.length;
+    showToast('已加载所有消息');
   },
 
   createEl(msg){
@@ -1323,14 +1545,14 @@ doSearch(keyword){
   showCtx(msg,x,y){
     this.hideCtx();const menu=document.getElementById('contextMenu');menu.innerHTML='';
     const items=[
-      {icon:'📋',text:'复制',fn:()=>{
+      {icon:'<i class="bi bi-clipboard"></i>',text:'复制',fn:()=>{
         this.hideCtx();
         if(navigator.clipboard&&navigator.clipboard.writeText){
           navigator.clipboard.writeText(msg.text).then(()=>showToast('已复制')).catch(()=>{this.fallbackCopy(msg.text)});
         }else{this.fallbackCopy(msg.text)}
       }},
-      {icon:'✏️',text:'编辑',fn:()=>{this.hideCtx();this.showEdit(msg)}},
-      {icon:'🗑',text:'删除',danger:true,fn:()=>{
+      {icon:'<i class="bi bi-pencil"></i>',text:'编辑',fn:()=>{this.hideCtx();this.showEdit(msg)}},
+      {icon:'<i class="bi bi-trash"></i>',text:'删除',danger:true,fn:()=>{
         this.hideCtx();
         showConfirm('确定删除这条消息？',async()=>{
           // 保存到undo
@@ -1344,13 +1566,13 @@ doSearch(keyword){
         },true);
       }},
       {div:true},
-      {icon:'☑️',text:'多选',fn:()=>{this.hideCtx();this.enterMulti(msg.id)}}
+      {icon:'<i class="bi bi-check2-square"></i>',text:'多选',fn:()=>{this.hideCtx();this.enterMulti(msg.id)}}
     ];
     items.forEach(item=>{
       if(item.div){const d=document.createElement('div');d.className='context-menu-divider';menu.appendChild(d);return}
       const el=document.createElement('div');
       el.className='context-menu-item'+(item.danger?' danger':'');
-      el.textContent=item.icon+' '+item.text;
+      el.innerHTML=item.icon+' '+item.text;
       el.addEventListener('click',e=>{e.stopPropagation();item.fn()});
       menu.appendChild(el);
     });
@@ -1364,11 +1586,11 @@ doSearch(keyword){
       document.removeEventListener('click',hideHandler,true);
       document.removeEventListener('touchstart',hideHandler,true);
     };
+    this._ctxHideHandler=hideHandler;
     setTimeout(()=>{
       document.addEventListener('click',hideHandler,{capture:true});
       document.addEventListener('touchstart',hideHandler,{capture:true});
     },100);
-    this._ctxHideHandler=hideHandler;
   },
   fallbackCopy(text){const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px;top:-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToast('已复制')}catch{showToast('复制失败')}document.body.removeChild(ta)},
   hideCtx(){
@@ -1413,71 +1635,86 @@ doSearch(keyword){
     this.refreshMulti();
   },
   exitMulti(){
-    this.multiMode=false;this.selectedIds.clear();
-    document.getElementById('pagerContainer').classList.remove('multi-mode');
-    document.getElementById('multiSelectBar').classList.remove('show');
-    this.refreshMulti();
-  },
+  this.multiMode=false;this.selectedIds.clear();
+  document.getElementById('pagerContainer').classList.remove('multi-mode');
+  document.getElementById('multiSelectBar').classList.remove('show');
+  this.allLoaded=false;
+  this.render();
+},
   updateMultiInfo(){document.getElementById('multiSelectInfo').textContent='已选 '+this.selectedIds.size+' 条'},
   async refreshMulti(){
     const c=document.getElementById('chatMessages');
-    if(this.allLoaded){
-      const msgs=await DB.getAll();c.innerHTML='';let lastDate='';msgs.forEach(m=>{const d=new Date(m.timestamp);const dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(dateStr!==lastDate){lastDate=dateStr;const div=document.createElement('div');div.className='date-divider';div.innerHTML='<span>'+dateStr+'</span>';c.appendChild(div)}c.appendChild(this.createEl(m))});
-    }else{
-      const{messages,hidden}=await DB.getLatest(this.VIS);c.innerHTML='';
-      if(hidden>0){const ind=document.createElement('div');ind.className='collapsed-indicator';ind.textContent=`▲ 还有 ${hidden} 条早期消息被隐藏`;ind.onclick=()=>this.loadAll();c.appendChild(ind)}
-      lastDate2='';messages.forEach(m=>{const d=new Date(m.timestamp);const dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(dateStr!==lastDate2){lastDate2=dateStr;const div=document.createElement('div');div.className='date-divider';div.innerHTML='<span>'+dateStr+'</span>';c.appendChild(div)}c.appendChild(this.createEl(m))});
-    }
+    c.innerHTML='';
+    const allMsgs=await DB.getAll();
+    allMsgs.sort((a,b)=>a.timestamp-b.timestamp);
+    let lastDate='';
+    allMsgs.forEach(m=>{
+      const d=new Date(m.timestamp);
+      const dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      if(dateStr!==lastDate){
+        lastDate=dateStr;
+        const div=document.createElement('div');div.className='date-divider';
+        div.innerHTML='<span>'+dateStr+'</span>';c.appendChild(div);
+      }
+      c.appendChild(this.createEl(m));
+    });
     this.applyShape();this.applyColors();this.updateMultiInfo();
+    this.allLoaded=true;
+this.loadedCount=allMsgs.length;
+this.totalCount=allMsgs.length;
   },
 
   // ===== 发送 =====
   async sendMessage(){
-    const inp=document.getElementById('msgInput'),text=inp.value.trim();if(!text)return;
-
-    // 时间处理
-    let ts;
-    const timeToggle=document.getElementById('timeToggle');
-    if(timeToggle.classList.contains('active')){
-      const cv=document.getElementById('customTimeInput').value;
-      ts=cv?new Date(cv).getTime():Date.now();
-      if(isNaN(ts))ts=Date.now();
-    }else{ts=Date.now()}
-
-    const msg={sender:this.sender,text,timestamp:ts};
-    const id=await DB.add(msg);msg.id=id;
-
-    const c=document.getElementById('chatMessages');
-    const vis=c.querySelectorAll('.message-wrapper');
-    if(!this.allLoaded&&vis.length>=this.VIS){
-      const first=c.querySelector('.message-wrapper');if(first)first.remove();
-      let ind=c.querySelector('.collapsed-indicator');
-      const total=await DB.count(),hidden=total-this.VIS;
-      if(hidden>0){
-        if(!ind){ind=document.createElement('div');ind.className='collapsed-indicator';ind.onclick=()=>this.loadAll();c.insertBefore(ind,c.firstChild)}
-        ind.textContent=`▲ 还有 ${hidden} 条早期消息被隐藏 (点击加载)`;
-      }
-    }
-
-    const el=this.createEl(msg);c.appendChild(el);
-    this.applyShape();this.applyColors();
-    inp.value='';inp.style.height='auto';
-
-    // 打字机效果
-    if(this.s.typewriter){
-      const bubble=el.querySelector('.message-bubble');
-      await this.typewriterEffect(bubble,text,this.s.twSpeed);
-    }
-    this.scrollBottom();
-    DB.autoBackup();
-  },
+  const inp=document.getElementById('msgInput'),text=inp.value.trim();if(!text)return;
+  let ts;
+  const timeToggle=document.getElementById('timeToggle');
+  if(timeToggle.classList.contains('active')){
+    const cv=document.getElementById('customTimeInput').value;
+    ts=cv?new Date(cv).getTime():Date.now();
+    if(isNaN(ts))ts=Date.now();
+  }else{ts=Date.now()}
+  const msg={sender:this.sender,text,timestamp:ts};
+  let id;
+  try{
+    id=await DB.add(msg);
+  }catch(e){
+    showToast('发送失败');return;
+  }
+  msg.id=id;
+  const c=document.getElementById('chatMessages');
+this.loadedCount++;
+this.totalCount++;
+const newDate=new Date(ts);
+const newDateStr=newDate.getFullYear()+'-'+String(newDate.getMonth()+1).padStart(2,'0')+'-'+String(newDate.getDate()).padStart(2,'0');
+let needDivider=true;
+const allDividers=c.querySelectorAll('.date-divider span');
+for(let i=0;i<allDividers.length;i++){
+  if(allDividers[i].textContent.trim()===newDateStr){needDivider=false;break}
+}
+if(needDivider){
+  const div=document.createElement('div');div.className='date-divider';
+  div.innerHTML='<span>'+newDateStr+'</span>';c.appendChild(div);
+}
+const el=this.createEl(msg);c.appendChild(el);
+  this.applyShape();this.applyColors();
+  inp.value='';inp.style.height='auto';
+  if(this.s.typewriter){
+    const bubble=el.querySelector('.message-bubble');
+    await this.typewriterEffect(bubble,text,this.s.twSpeed);
+  }
+  this.scrollBottom();
+  DB.autoBackup();
+},
 
   scrollBottom(){const a=document.getElementById('chatArea');requestAnimationFrame(()=>{a.scrollTop=a.scrollHeight})},
   updateTime(){const n=new Date(),p=v=>String(v).padStart(2,'0');document.getElementById('timeDisplay').textContent=p(n.getHours())+':'+p(n.getMinutes())},
 
   compress(url,mw,q){
-    return new Promise(r=>{
-      const img=new Image();img.onload=()=>{
+  return new Promise((r,rej)=>{
+    const img=new Image();
+    img.onerror=()=>rej(new Error('图片加载失败'));
+    img.onload=()=>{
         const cv=document.createElement('canvas');let w=img.width,h=img.height;
         if(w>mw){h=(mw/w)*h;w=mw}cv.width=w;cv.height=h;
         cv.getContext('2d').drawImage(img,0,0,w,h);r(cv.toDataURL('image/jpeg',q));
@@ -1490,7 +1727,7 @@ doSearch(keyword){
     const msgs=await DB.getAll();
     if(msgs.length===0){showToast('没有消息可导出');return}
     let txt='═══════════════════════════════\n';
-    txt+='  复古传呼机 - 聊天记录导出\n';
+    txt+='  复古寻呼机 - 聊天记录导出\n';
     txt+='  导出时间: '+new Date().toLocaleString()+'\n';
     txt+='  '+this.s.myName+' 与 '+this.s.otherName+' 的对话\n';
     txt+='═══════════════════════════════\n\n';
@@ -1561,10 +1798,19 @@ doSearch(keyword){
     document.getElementById('undoBtn').addEventListener('click',()=>this.performUndo());
 // 回到底部
     document.getElementById('scrollBottomBtn').addEventListener('click',()=>this.scrollBottom());
+    document.getElementById('scrollTopBtn').addEventListener('click',()=>{
+      const a=document.getElementById('chatArea');
+      a.scrollTop=0;
+    });
     document.getElementById('chatArea').addEventListener('scroll',()=>{
       const a=document.getElementById('chatArea');
       const nearBottom=a.scrollHeight-a.scrollTop-a.clientHeight<150;
+      const nearTop=a.scrollTop<80;
       document.getElementById('scrollBottomBtn').classList.toggle('show',!nearBottom);
+      document.getElementById('scrollTopBtn').classList.toggle('show',!nearTop&&a.scrollTop>300);
+      if(nearTop&&!this.allLoaded&&!this.isLoadingMore&&this.loadedCount>0){
+  this.loadMore();
+}
     });
     // 设置面板
     document.getElementById('settingsBtn').addEventListener('click',()=>document.getElementById('settingsPanel').classList.add('show'));
@@ -1600,7 +1846,7 @@ doSearch(keyword){
     document.getElementById('bgUploadArea').addEventListener('click',()=>document.getElementById('bgFileInput').click());
     document.getElementById('bgFileInput').addEventListener('change',e=>{
       const f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){showToast('图片不能超过5MB');return}
-      const r=new FileReader();r.onload=ev=>{this.compress(ev.target.result,800,.7).then(c=>{this.saveS('bgImage',c);this.applyBg();showToast('背景已更新')})};r.readAsDataURL(f);
+      const r=new FileReader();r.onload=ev=>{this.compress(ev.target.result,800,.7).then(c=>{this.saveS('bgImage',c);this.applyBg();showToast('背景已更新')}).catch(()=>showToast('图片处理失败'))};r.readAsDataURL(f);r.readAsDataURL(f);e.target.value='';
     });
     document.getElementById('clearBgBtn').addEventListener('click',()=>{this.saveS('bgImage','');this.applyBg();showToast('背景已清除')});
 
@@ -1640,6 +1886,26 @@ doSearch(keyword){
     document.getElementById('myBubbleColor').addEventListener('input',e=>{document.getElementById('myBubbleColorPreview').style.background=e.target.value;this.saveS('myBubbleColor',e.target.value);this.applyColors()});
     document.getElementById('otherBubbleColorPreview').addEventListener('click',()=>document.getElementById('otherBubbleColor').click());
     document.getElementById('otherBubbleColor').addEventListener('input',e=>{document.getElementById('otherBubbleColorPreview').style.background=e.target.value;this.saveS('otherBubbleColor',e.target.value);this.applyColors()});
+
+    // 字体颜色
+    document.getElementById('myTextColorPreview').addEventListener('click',()=>document.getElementById('myTextColor').click());
+    document.getElementById('myTextColor').addEventListener('input',e=>{document.getElementById('myTextColorPreview').style.background=e.target.value;this.saveS('myTextColor',e.target.value);this.applyColors()});
+    document.getElementById('otherTextColorPreview').addEventListener('click',()=>document.getElementById('otherTextColor').click());
+    document.getElementById('otherTextColor').addEventListener('input',e=>{document.getElementById('otherTextColorPreview').style.background=e.target.value;this.saveS('otherTextColor',e.target.value);this.applyColors()});
+
+    // 统一文字颜色
+    document.getElementById('unifiedTextColorPreview').addEventListener('click',()=>document.getElementById('unifiedTextColor').click());
+    document.getElementById('unifiedTextColor').addEventListener('input',e=>{
+      const c=e.target.value;
+      document.getElementById('unifiedTextColorPreview').style.background=c;
+      document.getElementById('myTextColor').value=c;
+      document.getElementById('myTextColorPreview').style.background=c;
+      document.getElementById('otherTextColor').value=c;
+      document.getElementById('otherTextColorPreview').style.background=c;
+      this.saveS('myTextColor',c);
+      this.saveS('otherTextColor',c);
+      this.applyColors();
+    });
 
     // 打字机效果
     document.getElementById('twToggle').addEventListener('click',()=>{
@@ -1705,11 +1971,22 @@ doSearch(keyword){
     });
 
     // 数据 - 清除全部
+    document.getElementById('clearMsgBtn').addEventListener('click',()=>{
+      showConfirm('清除所有聊天记录？设置和笔记本不受影响。',async()=>{
+        await DB.clearMsg();
+        this.allLoaded=false;
+        this.undoStack=[];
+        this.updateUndoUI();
+        await this.render();
+        DB.autoBackup();
+        showToast('聊天记录已清除');
+      },true);
+    });
     document.getElementById('clearAllBtn').addEventListener('click',()=>{
       showConfirm('清除所有数据？不可恢复！',async()=>{
         await DB.clearMsg();await DB.clearS();
         localStorage.removeItem('pager_backup');localStorage.removeItem('pager_backup_time');
-        this.s={myName:'我',otherName:'对方',myNote:'',otherNote:'',theme:'black',bgImage:'',bubbleShape:'round',bubbleSize:14,myBubbleColor:'#003300',otherBubbleColor:'#1a2a1a',typewriter:false,twSpeed:50,skin:'default',msgAnim:'default'};
+        this.s={myName:'我',otherName:'对方',myNote:'',otherNote:'',theme:'black',bgImage:'',bubbleShape:'round',bubbleSize:14,myBubbleColor:'#003300',otherBubbleColor:'#1a2a1a',myTextColor:'#00ff41',otherTextColor:'#00ff41',typewriter:false,twSpeed:50,skin:'default',msgAnim:'default'};
         this.applyS();this.allLoaded=false;this.undoStack=[];this.updateUndoUI();await this.render();showToast('已清除');
       },true);
     });
@@ -1797,8 +2074,8 @@ const Notebook={
       item.innerHTML=`
         <span class="notebook-book-name">${this.escapeHtml(book.title||'未命名')}</span>
         <div class="notebook-book-actions">
-          <button class="notebook-book-action" data-action="rename">✏</button>
-          <button class="notebook-book-action danger" data-action="delete">🗑</button>
+          <button class="notebook-book-action" data-action="rename"><i class="bi bi-pencil"></i></button>
+          <button class="notebook-book-action danger" data-action="delete"><i class="bi bi-trash"></i></button>
         </div>
       `;
       item.addEventListener('click',e=>{
@@ -1832,7 +2109,7 @@ const Notebook={
       content.style.display='none';
     }else{
       empty.style.display='none';
-      content.style.display='flex';
+      content.style.display='flex';content.style.flex='1';
     }
   },
 
@@ -1862,7 +2139,7 @@ const Notebook={
       item.dataset.pos=bm.position;
       item.innerHTML=`
         <span class="bookmark-name">${this.escapeHtml(bm.name)}</span>
-        <span class="bookmark-del" data-idx="${idx}">✕</span>
+        <span class="bookmark-del" data-idx="${idx}"><i class="bi bi-x-circle"></i></span>
       `;
       item.addEventListener('click',e=>{
         if(e.target.classList.contains('bookmark-del')){
@@ -1876,7 +2153,7 @@ const Notebook={
     const addBtn=document.createElement('button');
     addBtn.className='add-bookmark-btn';
     addBtn.id='addBookmarkBtn';
-    addBtn.textContent='+';
+    addBtn.innerHTML='<i class="bi bi-plus"></i>';
     addBtn.addEventListener('click',()=>this.showAddBookmarkDialog());
     container.appendChild(addBtn);
   },
@@ -2090,7 +2367,7 @@ const Notebook={
     });
   }
 };
-document.addEventListener('DOMContentLoaded',()=>{App.init().catch(e=>{console.error(e);showToast('初始化失败')})});
+document.addEventListener('DOMContentLoaded',()=>{App.init()});
 </script>
 </body>
 </html>
