@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>复古寻呼机</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <style>
 @font-face {
@@ -65,15 +68,12 @@
 html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var(--t1)}
 
 .crt-overlay{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999}
-.crt-overlay::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.15) 0px,rgba(0,0,0,0.15) 1px,transparent 1px,transparent 3px);animation:scan .1s linear infinite}
-.crt-overlay::after{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,0.4) 100%)}
-@keyframes scan{0%{transform:translateY(0)}100%{transform:translateY(3px)}}
+.crt-overlay::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.08) 0px,rgba(0,0,0,0.08) 1px,transparent 1px,transparent 3px)}
+.crt-overlay::after{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,0.35) 100%)}
 
-.noise-overlay{position:fixed;top:-50%;left:-50%;width:200%;height:200%;pointer-events:none;z-index:9998;opacity:0.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:noise .5s steps(8) infinite}
-@keyframes noise{0%{transform:translate(0,0)}25%{transform:translate(-5%,-5%)}50%{transform:translate(5%,5%)}75%{transform:translate(-2%,3%)}100%{transform:translate(0,0)}}
+.noise-overlay{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9998;opacity:0.02;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-.flicker{animation:flicker 4s infinite}
-@keyframes flicker{0%,98%,100%{opacity:1}98.5%{opacity:.92}99%{opacity:.96}}
+.flicker{}
 
 .pager-container{width:100%;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
 
@@ -121,7 +121,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
 .message-wrapper.left .message-bubble{background:var(--bl-bg);color:var(--bl-t);border-bottom-left-radius:4px;border:1px solid var(--bor)}
 .message-wrapper.right .message-bubble{background:var(--br-bg);color:var(--br-t);border-bottom-right-radius:4px;border:1px solid var(--bor)}
 .message-time{font-size:9px;color:var(--td);margin-top:3px;padding:0 8px;opacity:.7}
-
+.message-wrapper.center{align-self:center;align-items:center;max-width:90%}
+.message-wrapper.center .message-bubble{background:transparent;border:1px dashed var(--bor);color:var(--td);text-align:center;font-size:12px;font-style:italic;box-shadow:none;padding:8px 18px;border-radius:20px!important}
+.message-wrapper.center .message-sender{display:none}
+.message-wrapper.center .message-time{text-align:center}
 /* 打字机光标 */
 .typing-cursor{display:inline-block;width:2px;height:1em;background:var(--t1);margin-left:2px;animation:blink .6s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
@@ -139,7 +142,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
 .time-input{flex:1;background:var(--inp);border:1px solid var(--bor);color:var(--t1);padding:6px 8px;border-radius:6px;font-size:12px;outline:none;font-family:'RetroFont',monospace}
 .time-input:focus{border-color:var(--ac)}
 .time-input:disabled{opacity:.4;cursor:not-allowed}
-
+.time-shortcuts{display:flex;gap:4px;flex-wrap:wrap}
+.time-shortcut-btn{padding:4px 8px;border:1px solid var(--bor);background:transparent;color:var(--td);border-radius:6px;cursor:pointer;font-size:10px;transition:all .2s;white-space:nowrap;font-family:'RetroFont',monospace}
+.time-shortcut-btn:active{background:var(--acd);color:var(--ac);border-color:var(--ac);transform:scale(.95)}
 .input-row{display:flex;gap:8px;align-items:flex-end}
 .msg-input{flex:1;background:var(--inp);border:1px solid var(--bor);color:var(--t1);padding:10px 12px;border-radius:8px;font-size:14px;outline:none;resize:none;min-height:40px;max-height:100px;line-height:1.4;font-family:'RetroFont',monospace;transition:border-color .2s}
 .msg-input:focus{border-color:var(--ac)}
@@ -212,7 +217,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
 .typewriter-row{display:flex;align-items:center;gap:8px}
 .typewriter-toggle{padding:6px 12px;border:1px solid var(--bor);background:transparent;color:var(--td);border-radius:6px;cursor:pointer;font-size:11px;transition:all .2s;white-space:nowrap}
 .typewriter-toggle.active{background:var(--acd);color:var(--ac);border-color:var(--ac)}
-
+.fullscreen-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fullscreen-switch{position:relative;width:44px;height:24px;border-radius:12px;background:var(--bg3);border:1px solid var(--bor);cursor:pointer;transition:all .3s;flex-shrink:0}
+.fullscreen-switch::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--td);transition:all .3s}
+.fullscreen-switch.active{background:var(--acd);border-color:var(--ac)}
+.fullscreen-switch.active::after{left:22px;background:var(--ac)}
+.fullscreen-hint{font-size:10px;color:var(--td);margin-top:4px;line-height:1.4}
 .delete-range{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .delete-range-input{width:60px;background:var(--inp);border:1px solid var(--bor);color:var(--t1);padding:8px;border-radius:6px;font-size:14px;outline:none;text-align:center;font-family:'RetroFont',monospace}
 .delete-range-label{font-size:12px;color:var(--td)}
@@ -364,7 +374,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
 .message-wrapper.selectable.right .msg-content-col{align-items:flex-end}
 .message-wrapper.selected .message-bubble{outline:2px solid var(--ac);outline-offset:2px}
 .pager-container.multi-mode .input-area{display:none}
-
+.insert-indicator{display:none;padding:6px 12px;background:var(--acd);border-top:1px solid var(--ac);font-size:11px;color:var(--ac);align-items:center;justify-content:space-between;flex-shrink:0;gap:8px}
+.insert-indicator.show{display:flex}
+.insert-indicator-text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.insert-indicator-close{width:24px;height:24px;border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:4px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.insert-indicator-close:active{background:var(--ac);color:var(--bg1)}
 @supports(padding-bottom:env(safe-area-inset-bottom)){.input-area{padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
 
 /* ===== 寻呼机外壳样式 ===== */
@@ -599,9 +613,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
 .anim-option:active{transform:scale(.95)}
 /* ===== 启动页样式 ===== */
 .boot-screen{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg1);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s ease-out}
-.boot-screen.fade-out{opacity:0;pointer-events:none}
+.boot-screen.fade-out{animation:bootOff .5s ease-in forwards;pointer-events:none}
+@keyframes bootOff{0%{opacity:1;filter:brightness(1)}30%{opacity:1;filter:brightness(2.5)}60%{opacity:.6;filter:brightness(2);transform:scaleY(0.01)}100%{opacity:0;filter:brightness(0);transform:scaleY(0)}}
 .boot-logo{font-size:64px;margin-bottom:16px;opacity:0;animation:bootLogoIn .8s ease-out .3s forwards;font-family:'RetroFont',monospace;color:var(--ac);text-shadow:0 0 20px var(--shd)}
-@keyframes bootLogoIn{from{opacity:0;transform:scale(.5) rotate(-10deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes bootLogoIn{0%{opacity:0;transform:scale(.5) rotate(-10deg);text-shadow:0 0 0 transparent}60%{opacity:1;transform:scale(1.1) rotate(2deg);text-shadow:0 0 30px var(--ac),0 0 60px var(--shd)}100%{opacity:1;transform:scale(1) rotate(0);text-shadow:0 0 20px var(--shd)}}
 .boot-title{font-size:22px;color:var(--t1);letter-spacing:6px;margin-bottom:6px;opacity:0;animation:bootTextIn .6s ease-out .8s forwards}
 .boot-subtitle{font-size:11px;color:var(--td);letter-spacing:3px;margin-bottom:36px;opacity:0;animation:bootTextIn .6s ease-out 1s forwards}
 @keyframes bootTextIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -614,13 +629,184 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
 .boot-log-line.show{opacity:.7;transform:translateX(0)}
 .boot-log-line.done{color:var(--ac);opacity:1}
 .boot-log-prefix{color:var(--ac);margin-right:4px}
+.boot-crt-overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.boot-crt-overlay::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.2) 0px,rgba(0,0,0,0.2) 1px,transparent 1px,transparent 3px);animation:scan .1s linear infinite}
+.boot-crt-overlay::after{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,0.5) 100%)}
+.boot-noise-overlay{position:absolute;top:-50%;left:-50%;width:200%;height:200%;pointer-events:none;z-index:2;opacity:0.05;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:noise .5s steps(8) infinite}
+.boot-scanline{position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,transparent 0%,rgba(0,255,65,0.15) 20%,rgba(0,255,65,0.3) 50%,rgba(0,255,65,0.15) 80%,transparent 100%);z-index:3;animation:bootScanline 3s linear infinite;pointer-events:none}
+@keyframes bootScanline{0%{top:-3px}100%{top:100%}}
+.boot-screen .boot-logo,.boot-screen .boot-title,.boot-screen .boot-subtitle,.boot-screen .boot-loader,.boot-screen .boot-status,.boot-screen .boot-log{position:relative;z-index:4}
 .boot-blink{display:inline-block;animation:blink .6s infinite}
+.boot-screen{overflow:hidden}
+.boot-title{text-shadow:0 0 10px var(--shd)}
+.boot-subtitle{text-shadow:0 0 8px var(--shd)}
+.boot-status{text-shadow:0 0 6px var(--shd)}
+.boot-loader-bar{position:relative;overflow:hidden}
+.boot-loader-bar::after{content:'';position:absolute;top:0;left:-50%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);animation:barShine 1.5s linear infinite}
+@keyframes barShine{0%{left:-50%}100%{left:150%}}
+.boot-log-line.done{text-shadow:0 0 6px var(--ac)}
+/* ===== 存档管理面板 ===== */
+.archive-panel{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg1);z-index:1001;display:none;flex-direction:column;overflow:hidden}
+.archive-panel.show{display:flex}
+.archive-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--bor);background:var(--bg2);flex-shrink:0}
+.archive-title{font-size:16px;color:var(--t1);letter-spacing:2px;display:flex;align-items:center;gap:8px}
+.archive-close{width:32px;height:32px;border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:6px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.archive-close:active{background:var(--acd)}
+.archive-tabs{display:flex;border-bottom:1px solid var(--bor);background:var(--bg2);flex-shrink:0}
+.archive-tab{flex:1;padding:10px;text-align:center;cursor:pointer;color:var(--td);font-size:13px;border-bottom:2px solid transparent;transition:all .2s;letter-spacing:1px}
+.archive-tab.active{color:var(--ac);border-bottom-color:var(--ac)}
+.archive-tab:active{background:var(--bg3)}
+.archive-body{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+.archive-body::-webkit-scrollbar{width:4px}
+.archive-body::-webkit-scrollbar-thumb{background:var(--sb-th);border-radius:2px}
+.archive-tab-page{display:none}
+.archive-tab-page.active{display:block}
+
+/* 存档列表 */
+.archive-save-row{display:flex;gap:8px;margin-bottom:16px}
+.archive-save-input{flex:1;background:var(--inp);border:1px solid var(--bor);color:var(--t1);padding:10px 12px;border-radius:6px;font-size:13px;outline:none;font-family:'RetroFont',monospace}
+.archive-save-input:focus{border-color:var(--ac)}
+.archive-save-btn{padding:10px 16px;border:1px solid var(--ac);background:var(--acd);color:var(--ac);border-radius:6px;cursor:pointer;font-size:12px;white-space:nowrap;transition:all .2s;font-family:'RetroFont',monospace}
+.archive-save-btn:active{background:var(--ac);color:var(--bg1);transform:scale(.95)}
+
+.archive-list{display:flex;flex-direction:column;gap:10px}
+.archive-empty{text-align:center;padding:40px 20px;color:var(--td);font-size:13px}
+.archive-empty-icon{font-size:40px;margin-bottom:12px;opacity:.5}
+
+.archive-card{border:1px solid var(--bor);border-radius:10px;background:var(--bg3);overflow:hidden;transition:all .2s}
+.archive-card-header{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.archive-card-info{flex:1;min-width:0}
+.archive-card-name{font-size:14px;color:var(--t1);margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.archive-card-meta{font-size:10px;color:var(--td);display:flex;gap:8px;flex-wrap:wrap}
+.archive-card-actions{display:flex;gap:6px;flex-shrink:0}
+.archive-card-btn{width:32px;height:32px;border:1px solid var(--bor);background:transparent;color:var(--td);border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.archive-card-btn:active{background:var(--acd);transform:scale(.95)}
+.archive-card-btn.danger{border-color:#ff4444;color:#ff4444}
+.archive-card-btn.danger:active{background:rgba(255,68,68,.2)}
+.archive-card-btn.primary{border-color:var(--ac);color:var(--ac)}
+.archive-card-btn.primary:active{background:var(--acd)}
+
+/* 小说列表 */
+.novel-card{border:1px solid var(--bor);border-radius:10px;background:var(--bg3);overflow:hidden;transition:all .2s}
+.novel-card-top{display:flex;gap:10px;padding:12px 14px}
+.novel-cover{width:60px;height:80px;border-radius:6px;border:1px solid var(--bor);background:var(--bg2);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--td);cursor:pointer;position:relative}
+.novel-cover img{width:100%;height:100%;object-fit:cover}
+.novel-cover-edit{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.6);font-size:8px;color:#fff;text-align:center;padding:2px;opacity:0;transition:opacity .2s}
+.novel-cover:active .novel-cover-edit{opacity:1}
+.novel-card-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.novel-card-name-row{display:flex;align-items:center;gap:6px}
+.novel-card-name{font-size:14px;color:var(--t1);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.novel-card-name-edit{width:24px;height:24px;border:none;background:transparent;color:var(--td);cursor:pointer;font-size:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.novel-card-meta{font-size:10px;color:var(--td);line-height:1.5}
+.novel-card-bottom{display:flex;gap:6px;padding:0 14px 12px;justify-content:flex-end}
+.novel-card-bottom .archive-card-btn{width:auto;padding:0 12px;font-size:11px;gap:4px}
+
+/* 小说阅读器 */
+.novel-reader{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg1);z-index:2000;display:none;flex-direction:column;overflow:hidden}
+.novel-reader.show{display:flex}
+.novel-reader-top{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--bor);min-height:44px;flex-shrink:0;gap:6px}
+.novel-reader-title{flex:1;font-size:14px;color:var(--t2);letter-spacing:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.novel-reader-top-btn{width:32px;height:32px;border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:6px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.novel-reader-top-btn:active{background:var(--acd);transform:scale(.95)}
+.novel-reader-progress{padding:4px 12px;background:var(--bg2);border-bottom:1px solid var(--bor);font-size:10px;color:var(--td);text-align:center;flex-shrink:0;letter-spacing:1px}
+.novel-reader-chat{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px;-webkit-overflow-scrolling:touch;position:relative}
+.novel-reader-chat::-webkit-scrollbar{width:4px}
+.novel-reader-chat::-webkit-scrollbar-thumb{background:var(--sb-th);border-radius:2px}
+.novel-reader-chat .chat-bg{position:sticky;top:0;left:0;width:100%;height:0;pointer-events:none;z-index:0}
+.novel-reader-chat .chat-bg.has-bg::after{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background-size:cover;background-position:center;opacity:.15;pointer-events:none;z-index:0;background-image:var(--novel-bg-url)}
+.novel-reader-messages{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;min-height:100%}
+.novel-reader-bottom{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px;background:var(--bg2);border-top:1px solid var(--bor);flex-shrink:0}
+.novel-nav-btn{flex:1;max-width:80px;height:40px;border:1px solid var(--ac);background:var(--acd);color:var(--ac);border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.novel-nav-btn:active{background:var(--ac);color:var(--bg1);transform:scale(.95)}
+.novel-nav-btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.novel-nav-btn:disabled:active{background:var(--acd);color:var(--ac);transform:none}
+
+/* 小说阅读器设置 */
+.novel-settings{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--ov);z-index:2100;display:none;flex-direction:column;animation:panelIn .3s ease-out}
+.novel-settings.show{display:flex}
+.novel-settings-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--bor);background:var(--bg2);flex-shrink:0}
+.novel-settings-title{font-size:16px;color:var(--t1);letter-spacing:2px}
+.novel-settings-body{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+.novel-settings-body::-webkit-scrollbar{width:4px}
+.novel-settings-body::-webkit-scrollbar-thumb{background:var(--sb-th);border-radius:2px}
+.novel-setting-item{margin-bottom:20px}
+.novel-setting-label{font-size:12px;color:var(--t2);margin-bottom:8px;letter-spacing:1px;display:flex;align-items:center;gap:6px}
+.novel-setting-label::before{content:'>';color:var(--ac);font-weight:bold}
+.novel-setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.novel-switch{position:relative;width:44px;height:24px;border-radius:12px;background:var(--bg3);border:1px solid var(--bor);cursor:pointer;transition:all .3s;flex-shrink:0}
+.novel-switch::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--td);transition:all .3s}
+.novel-switch.active{background:var(--acd);border-color:var(--ac)}
+.novel-switch.active::after{left:22px;background:var(--ac)}
+
+/* 小说编辑名称弹窗 */
+.novel-name-dialog{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:10004;display:none;align-items:center;justify-content:center;padding:20px}
+.novel-name-dialog.show{display:flex}
+.novel-name-box{background:var(--bg2);border:1px solid var(--bor);border-radius:12px;padding:20px;max-width:300px;width:100%;animation:cIn .2s ease-out}
+.novel-name-title{font-size:14px;color:var(--t2);margin-bottom:12px;letter-spacing:1px}
+.novel-name-input{width:100%;background:var(--inp);border:1px solid var(--bor);color:var(--t1);padding:10px 12px;border-radius:6px;font-size:14px;outline:none;font-family:'RetroFont',monospace;margin-bottom:14px}
+.novel-name-input:focus{border-color:var(--ac)}
+.novel-name-btns{display:flex;gap:10px}
+
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  .novel-reader-bottom{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+}
 /* ===== 字体颜色设置 ===== */
 .font-color-section .color-picker-row{margin-bottom:8px}
+/* ===== 多人物系统 ===== */
+.character-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.character-card{border:1px solid var(--bor);border-radius:8px;padding:10px 12px;background:var(--bg3);position:relative;transition:all .2s}
+.character-card .char-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.character-card .char-row:last-child{margin-bottom:0}
+.character-card .char-label{font-size:10px;color:var(--td);min-width:32px;flex-shrink:0}
+.character-card .char-input{flex:1;background:var(--inp);border:1px solid var(--bor);color:var(--t1);padding:6px 8px;border-radius:6px;font-size:13px;outline:none;font-family:'RetroFont',monospace}
+.character-card .char-input:focus{border-color:var(--ac)}
+.character-card .char-del{width:28px;height:28px;border:1px solid #ff4444;background:rgba(255,68,68,.1);color:#ff4444;border-radius:6px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.character-card .char-del:active{background:#ff4444;color:#fff;transform:scale(.95)}
+.add-char-btn{width:100%;padding:10px;border:1px dashed var(--bor);background:transparent;color:var(--td);border-radius:8px;cursor:pointer;font-size:12px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.add-char-btn:active{border-color:var(--ac);color:var(--ac);background:var(--acd);transform:scale(.98)}
+/* 人物选择浮窗 */
+.char-picker{position:absolute;bottom:100%;left:0;right:0;background:var(--bg2);border:1px solid var(--bor);border-radius:10px 10px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.4);z-index:100;display:none;max-height:180px;overflow-y:auto;padding:8px}
+.char-picker.show{display:block}
+.char-picker-title{font-size:10px;color:var(--td);padding:4px 8px;letter-spacing:1px;margin-bottom:4px}
+.char-picker-grid{display:flex;flex-wrap:wrap;gap:6px}
+.char-picker-item{padding:8px 14px;border:1px solid var(--bor);border-radius:6px;color:var(--td);cursor:pointer;font-size:12px;transition:all .2s;white-space:nowrap}
+.char-picker-item:active{transform:scale(.95)}
+.char-picker-item.active{border-color:var(--ac);color:var(--ac);background:var(--acd)}
+/* 预设管理 */
+.preset-section{margin-bottom:16px;border:1px solid var(--bor);border-radius:8px;background:var(--bg3);overflow:hidden}
+.preset-header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;cursor:pointer;transition:background .2s}
+.preset-header:active{background:var(--bg2)}
+.preset-header-left{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--td);letter-spacing:1px}
+.preset-header-arrow{font-size:12px;color:var(--td);transition:transform .3s}
+.preset-header-arrow.open{transform:rotate(180deg)}
+.preset-body{display:none;padding:0 12px 10px 12px}
+.preset-body.open{display:block}
+.preset-section-title{font-size:11px;color:var(--td);margin-bottom:8px;letter-spacing:1px;display:flex;align-items:center;gap:4px}
+.preset-row{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+.preset-name-input{flex:1;background:var(--inp);border:1px solid var(--bor);color:var(--t1);padding:6px 8px;border-radius:6px;font-size:12px;outline:none;font-family:'RetroFont',monospace}
+.preset-name-input:focus{border-color:var(--ac)}
+.preset-save-btn{padding:6px 12px;border:1px solid var(--ac);background:var(--acd);color:var(--ac);border-radius:6px;cursor:pointer;font-size:11px;white-space:nowrap;transition:all .2s}
+.preset-save-btn:active{background:var(--ac);color:var(--bg1);transform:scale(.95)}
+.preset-list{display:flex;flex-direction:column;gap:6px;max-height:150px;overflow-y:auto}
+.preset-list::-webkit-scrollbar{width:3px}
+.preset-list::-webkit-scrollbar-thumb{background:var(--sb-th);border-radius:2px}
+.preset-item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--bor);border-radius:6px;cursor:pointer;transition:all .2s}
+.preset-item:active{background:var(--acd);border-color:var(--ac)}
+.preset-item-name{font-size:12px;color:var(--t2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preset-item-actions{display:flex;gap:4px;flex-shrink:0}
+.preset-item-btn{width:24px;height:24px;border:1px solid var(--bor);background:transparent;color:var(--td);border-radius:4px;cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center}
+.preset-item-btn:active{background:var(--acd)}
+.preset-item-btn.danger{border-color:#ff4444;color:#ff4444}
+.preset-item-btn.danger:active{background:rgba(255,68,68,.2)}
+.preset-empty{font-size:11px;color:var(--td);text-align:center;padding:8px}
+.reset-section{margin-top:8px}
 </style>
 </head>
 <body data-theme="black">
 <div class="boot-screen" id="bootScreen">
+  <div class="boot-crt-overlay"></div>
+  <div class="boot-noise-overlay"></div>
+  <div class="boot-scanline"></div>
   <div class="boot-logo"><i class="bi bi-phone-vibrate"></i></div>
   <div class="boot-title">复 古 寻 呼 机</div>
   <div class="boot-subtitle">RETRO PAGER v2.0</div>
@@ -649,7 +835,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
   <div class="top-bar">
     <div class="top-left-btns">
       <button class="settings-btn" id="settingsBtn"><i class="bi bi-gear"></i></button>
-      <button class="notebook-btn" id="notebookBtn"><i class="bi bi-journal-text"></i></button>
+      <button class="notebook-btn" id="notebookBtn"><i class="bi bi-archive"></i></button>
     </div>
     <div class="top-title">PAGER</div>
     <div class="top-signal">
@@ -672,15 +858,30 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
     <div id="loadMoreIndicator" style="display:none;text-align:center;padding:10px;color:var(--td);font-size:11px">加载中...</div>
 <div class="chat-messages" id="chatMessages"></div>
   </div>
-
+<div class="insert-indicator" id="insertIndicator">
+    <span class="insert-indicator-text" id="insertIndicatorText"><i class="bi bi-arrow-return-right"></i> 插入模式</span>
+    <button class="insert-indicator-close" id="insertIndicatorClose"><i class="bi bi-x"></i></button>
+  </div>
   <div class="input-area" id="inputArea">
     <div class="sender-selector">
-      <button class="sender-option active" id="senderMe" data-sender="me">我</button>
+      <button class="sender-option active" id="senderMe" data-sender="me">我方</button>
       <button class="sender-option" id="senderOther" data-sender="other">对方</button>
+      <button class="sender-option" id="senderSystem" data-sender="system">旁白</button>
+    </div>
+    <div class="char-picker" id="charPicker">
+      <div class="char-picker-title" id="charPickerTitle">选择人物</div>
+      <div class="char-picker-grid" id="charPickerGrid"></div>
     </div>
     <div class="time-row">
       <button class="time-toggle" id="timeToggle"><i class="bi bi-clock"></i> 自定义时间</button>
       <input type="datetime-local" class="time-input" id="customTimeInput" disabled>
+    </div>
+    <div class="time-shortcuts" id="timeShortcuts" style="display:none">
+      <button class="time-shortcut-btn" data-offset="-60000">-1分钟</button>
+      <button class="time-shortcut-btn" data-offset="-300000">-5分钟</button>
+      <button class="time-shortcut-btn" data-offset="-3600000">-1小时</button>
+      <button class="time-shortcut-btn" data-offset="-86400000">-1天</button>
+      <button class="time-shortcut-btn" data-offset="0">现在</button>
     </div>
     <div class="input-row">
       <textarea class="msg-input" id="msgInput" placeholder="输入消息..." rows="1"></textarea>
@@ -706,12 +907,47 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
   </div>
   <div class="panel-content">
     <div class="tab-page active" id="tabCharacter">
-      <div class="setting-section"><div class="setting-label">我的名称</div><input type="text" class="setting-input" id="myName" placeholder="输入你的名称" maxlength="20"></div>
-      <div class="setting-section"><div class="setting-label">对方名称</div><input type="text" class="setting-input" id="otherName" placeholder="输入对方名称" maxlength="20"></div>
-      <div class="setting-section"><div class="setting-label">我的备注</div><input type="text" class="setting-input" id="myNote" placeholder="备注信息（可选）" maxlength="50"></div>
-      <div class="setting-section"><div class="setting-label">对方备注</div><input type="text" class="setting-input" id="otherNote" placeholder="备注信息（可选）" maxlength="50"></div>
+      <div class="preset-section">
+        <div class="preset-header" id="charPresetHeader">
+          <span class="preset-header-left"><i class="bi bi-bookmark-star"></i> 人物预设</span>
+          <i class="bi bi-chevron-down preset-header-arrow" id="charPresetArrow"></i>
+        </div>
+        <div class="preset-body" id="charPresetBody">
+          <div class="preset-row">
+            <input type="text" class="preset-name-input" id="charPresetNameInput" placeholder="输入预设名称" maxlength="30">
+            <button class="preset-save-btn" id="charPresetSaveBtn"><i class="bi bi-save"></i> 保存</button>
+          </div>
+          <div class="preset-list" id="charPresetList"><div class="preset-empty">暂无预设</div></div>
+        </div>
+      </div>
+      <div class="setting-section">
+        <div class="setting-label">我方人物</div>
+        <div class="character-list" id="myCharList"></div>
+        <button class="add-char-btn" id="addMyCharBtn"><i class="bi bi-plus-circle"></i> 添加我方人物</button>
+      </div>
+      <div class="setting-section">
+        <div class="setting-label">对方人物</div>
+        <div class="character-list" id="otherCharList"></div>
+        <button class="add-char-btn" id="addOtherCharBtn"><i class="bi bi-plus-circle"></i> 添加对方人物</button>
+      </div>
+      <div class="setting-section reset-section">
+        <button class="setting-btn danger" id="resetCharBtn"><i class="bi bi-arrow-counterclockwise"></i> 恢复人物初始设置</button>
+      </div>
     </div>
     <div class="tab-page" id="tabAppearance">
+      <div class="preset-section">
+        <div class="preset-header" id="appearPresetHeader">
+          <span class="preset-header-left"><i class="bi bi-bookmark-star"></i> 外观预设</span>
+          <i class="bi bi-chevron-down preset-header-arrow" id="appearPresetArrow"></i>
+        </div>
+        <div class="preset-body" id="appearPresetBody">
+          <div class="preset-row">
+            <input type="text" class="preset-name-input" id="appearPresetNameInput" placeholder="输入预设名称" maxlength="30">
+            <button class="preset-save-btn" id="appearPresetSaveBtn"><i class="bi bi-save"></i> 保存</button>
+          </div>
+          <div class="preset-list" id="appearPresetList"><div class="preset-empty">暂无预设</div></div>
+        </div>
+      </div>
       <div class="setting-section">
         <div class="setting-label">主题色调</div>
         <div class="theme-grid">
@@ -809,12 +1045,23 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
         </div>
       </div>
       <div class="setting-section">
+        <div class="setting-label">全屏模式</div>
+        <div class="fullscreen-row">
+          <span style="font-size:12px;color:var(--td)">隐藏浏览器工具栏</span>
+          <div class="fullscreen-switch" id="fullscreenSwitch"></div>
+        </div>
+        <div class="fullscreen-hint">开启后自动进入全屏，下次打开自动恢复</div>
+      </div>
+      <div class="setting-section">
         <div class="setting-label">打字机效果</div>
         <div class="typewriter-row">
           <button class="typewriter-toggle" id="twToggle">关闭</button>
           <input type="range" class="range-slider" id="twSpeed" min="20" max="120" value="50" style="flex:1">
           <span class="range-value" id="twSpeedVal">50ms</span>
         </div>
+      </div>
+      <div class="setting-section reset-section">
+        <button class="setting-btn danger" id="resetAppearBtn"><i class="bi bi-arrow-counterclockwise"></i> 恢复外观初始设置</button>
       </div>
     </div>
     <div class="tab-page" id="tabData">
@@ -856,44 +1103,102 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
     <button class="multi-btn cancel" id="multiCancelBtn">取消</button>
   </div>
 </div>
-<!-- 文字数据板 -->
-<div class="notebook-panel" id="notebookPanel">
-  <div class="notebook-header">
-    <span class="notebook-title"><i class="bi bi-journal-text"></i> 文字数据板</span>
-    <button class="notebook-close" id="notebookClose"><i class="bi bi-x"></i></button>
+<!-- 存档管理面板 -->
+<div class="archive-panel" id="archivePanel">
+  <div class="archive-header">
+    <span class="archive-title"><i class="bi bi-archive"></i> 存档管理</span>
+    <button class="archive-close" id="archiveClose"><i class="bi bi-x"></i></button>
   </div>
-  <div class="notebook-body">
-    <div class="notebook-sidebar">
-      <div class="notebook-sidebar-header">
-        <span class="notebook-sidebar-title">书本列表</span>
-        <button class="notebook-add-book" id="addBookBtn"><i class="bi bi-plus"></i></button>
+  <div class="archive-tabs">
+    <div class="archive-tab active" data-atab="saves">对话存档</div>
+    <div class="archive-tab" data-atab="novels">对话小说</div>
+  </div>
+  <div class="archive-body">
+    <div class="archive-tab-page active" id="atabSaves">
+      <div class="archive-save-row">
+        <input type="text" class="archive-save-input" id="archiveSaveNameInput" placeholder="输入存档名称..." maxlength="40">
+        <button class="archive-save-btn" id="archiveSaveBtn"><i class="bi bi-save"></i> 保存</button>
       </div>
-      <div class="notebook-book-list" id="bookList"></div>
+      <div class="archive-list" id="archiveList"></div>
     </div>
-    <div class="notebook-main" id="notebookMain">
-      <div class="notebook-empty" id="notebookEmpty">
-        <div class="notebook-empty-icon"><i class="bi bi-book"></i></div>
-        <div>点击 + 创建你的第一本书</div>
-      </div>
-      <div id="notebookContent" style="display:none;flex-direction:column;overflow:hidden">
-        <div class="notebook-content-header">
-          <input type="text" class="notebook-content-title" id="bookTitleInput" placeholder="书本标题">
-          <button class="notebook-export-btn" id="exportBookBtn"><i class="bi bi-file-earmark-arrow-up"></i> 导出</button>
-        </div>
-        <div class="notebook-bookmarks" id="bookmarksContainer">
-          <button class="add-bookmark-btn" id="addBookmarkBtn">+</button>
-        </div>
-        <div class="notebook-textarea-wrap">
-          <textarea class="notebook-textarea" id="bookTextarea" placeholder="在这里记录你的故事大纲、人物设定、剧情发展..."></textarea>
-        </div>
-        <div class="notebook-status">
-          <span id="charCount">字数: 0</span>
-          <span id="saveStatus">已保存</span>
-        </div>
-      </div>
+    <div class="archive-tab-page" id="atabNovels">
+      <div class="archive-list" id="novelList"></div>
     </div>
   </div>
 </div>
+
+<!-- 小说阅读器 -->
+<div class="novel-reader" id="novelReader">
+  <div class="novel-reader-top">
+    <button class="novel-reader-top-btn" id="novelReaderExit"><i class="bi bi-arrow-left"></i></button>
+    <div class="novel-reader-title" id="novelReaderTitle">小说标题</div>
+    <button class="novel-reader-top-btn" id="novelReaderSettings"><i class="bi bi-gear"></i></button>
+  </div>
+  <div class="novel-reader-progress" id="novelReaderProgress">第 0 / 0 条</div>
+  <div class="novel-reader-chat" id="novelReaderChat">
+    <div class="chat-bg" id="novelChatBg"></div>
+    <div class="novel-reader-messages" id="novelReaderMessages"></div>
+  </div>
+  <div class="novel-reader-bottom">
+    <button class="novel-nav-btn" id="novelNavFirst"><i class="bi bi-skip-backward-fill"></i></button>
+    <button class="novel-nav-btn" id="novelNavPrev"><i class="bi bi-caret-left-fill"></i></button>
+    <button class="novel-nav-btn" id="novelNavNext"><i class="bi bi-caret-right-fill"></i></button>
+    <button class="novel-nav-btn" id="novelNavLast"><i class="bi bi-skip-forward-fill"></i></button>
+  </div>
+</div>
+
+<!-- 小说阅读器设置 -->
+<div class="novel-settings" id="novelSettings">
+  <div class="novel-settings-header">
+    <span class="novel-settings-title">阅读设置</span>
+    <button class="panel-close" id="novelSettingsClose"><i class="bi bi-x"></i></button>
+  </div>
+  <div class="novel-settings-body">
+    <div class="novel-setting-item">
+      <div class="novel-setting-label">自动前进</div>
+      <div class="novel-setting-row">
+        <span style="font-size:12px;color:var(--td)">自动翻到下一条消息</span>
+        <div class="novel-switch" id="novelAutoSwitch"></div>
+      </div>
+    </div>
+    <div class="novel-setting-item">
+      <div class="novel-setting-label">自动前进间隔（秒）</div>
+      <div class="range-row">
+        <input type="range" class="range-slider" id="novelAutoSpeed" min="1" max="15" value="3">
+        <span class="range-value" id="novelAutoSpeedVal">3s</span>
+      </div>
+    </div>
+    <div class="novel-setting-item">
+      <div class="novel-setting-label">保存阅读进度</div>
+      <div class="novel-setting-row">
+        <span style="font-size:12px;color:var(--td)">下次打开自动跳到上次位置</span>
+        <div class="novel-switch active" id="novelSaveProgressSwitch"></div>
+      </div>
+    </div>
+    <div class="novel-setting-item">
+      <div class="novel-setting-label">阅读背景图</div>
+      <div class="upload-area" id="novelBgUploadArea"><div class="upload-icon"><i class="bi bi-folder-plus"></i></div><div>点击上传背景图片</div></div>
+      <input type="file" accept="image/*" id="novelBgFileInput" style="display:none">
+      <img id="novelBgPreview" class="bg-preview" style="display:none">
+      <button id="novelClearBgBtn" class="clear-bg-btn" style="display:none">清除背景</button>
+    </div>
+  </div>
+</div>
+
+<!-- 通用名称编辑弹窗 -->
+<div class="novel-name-dialog" id="novelNameDialog">
+  <div class="novel-name-box">
+    <div class="novel-name-title" id="novelNameDialogTitle">编辑名称</div>
+    <input type="text" class="novel-name-input" id="novelNameDialogInput" placeholder="输入名称" maxlength="40">
+    <div class="novel-name-btns">
+      <button class="confirm-btn cancel" id="novelNameCancel">取消</button>
+      <button class="confirm-btn ok" id="novelNameOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 小说封面上传 -->
+<input type="file" accept="image/*" id="novelCoverFileInput" style="display:none">
 
 <!-- 书签输入弹窗 -->
 <div class="bookmark-dialog" id="bookmarkDialog">
@@ -912,35 +1217,44 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
     <div class="welcome-icon"><i class="bi bi-phone-vibrate"></i></div>
     <div class="welcome-title">复古寻呼机</div>
     <div class="welcome-version">Version 2.0.0</div>
-    <div class="welcome-content">
+        <div class="welcome-content">
       <div class="welcome-section">
-        <div class="welcome-section-title"><i class="bi bi-stars"></i> 新功能</div>
+        <div class="welcome-section-title"><i class="bi bi-info-circle"></i> 产品介绍</div>
         <ul class="welcome-section-list">
-          <li>文字数据板 - 记录故事大纲</li>
-          <li>多书本管理 - 创建多个笔记</li>
-          <li>书签定位 - 快速跳转内容</li>
-          <li>撤回功能 - 恢复误删消息</li>
-          <li>打字机效果 - 逐字显示动画</li>
+          <li>复古寻呼机模拟器是一款模拟对话的创作工具</li>
+          <li>适合写作对话式小说、剧本、角色扮演记录</li>
+          <li>支持多人物对话、旁白叙述、自定义时间线</li>
+          <li>完全免费，公益分享给大家使用</li>
         </ul>
       </div>
       <div class="welcome-section">
-        <div class="welcome-section-title"><i class="bi bi-palette"></i> 外观优化</div>
+        <div class="welcome-section-title"><i class="bi bi-book"></i> 使用说明</div>
         <ul class="welcome-section-list">
-          <li>7种寻呼机外壳样式</li>
-          <li>7种气泡动画效果</li>
-          <li>5种主题色调</li>
+          <li>底部选择「我方/对方/旁白」后输入消息发送</li>
+          <li>长按消息可编辑、删除、插入、多选</li>
+          <li>左上角齿轮进入设置，可管理人物和外观</li>
+          <li>左上角笔记本图标可打开文字数据板</li>
         </ul>
       </div>
       <div class="welcome-section">
-        <div class="welcome-section-title"><i class="bi bi-hdd"></i> 数据管理</div>
+        <div class="welcome-section-title"><i class="bi bi-exclamation-triangle"></i> 重要提醒</div>
         <ul class="welcome-section-list">
-          <li>自动保存 & 备份恢复</li>
-          <li>导出JSON/TXT格式</li>
-          <li>笔记本单独导出</li>
+          <li style="color:var(--ac);font-weight:bold">请务必定期导出数据备份！</li>
+          <li>清除浏览器缓存会导致数据丢失</li>
+          <li>设置 → 数据 → 导出所有数据(JSON) 即可备份</li>
+          <li>建议每次写作结束后导出一份保存</li>
+        </ul>
+      </div>
+      <div class="welcome-section">
+        <div class="welcome-section-title"><i class="bi bi-person-circle"></i> 联系作者</div>
+        <ul class="welcome-section-list">
+          <li>作者：心田</li>
+          <li>小红书号：27418565861</li>
+          <li>邮箱：a13380324832@qq.com</li>
         </ul>
       </div>
     </div>
-    <div class="welcome-author">Made with <i class="bi bi-heart-fill" style="color:var(--ac)"></i> by 心田</div>
+    <div class="welcome-author">Made with <i class="bi bi-heart-fill" style="color:var(--ac)"></i> by 心田 · 完全免费 · 公益分享</div>
     <button class="welcome-btn" id="welcomeOkBtn">开始使用</button>
   </div>
 </div>
@@ -957,7 +1271,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var
 <script>
 // ========== IndexedDB ==========
 const DB={
-  db:null,N:'PagerChatDB',V:2,
+  db:null,N:'PagerChatDB',V:3,
   async init(){
     return new Promise((res,rej)=>{
       const r=indexedDB.open(this.N,this.V);
@@ -990,6 +1304,18 @@ const DB={
         g.result.text=text;
         const p=s.put(g.result);p.onsuccess=()=>res();p.onerror=rej;
       };g.onerror=rej;
+    });
+  },
+  async updateMsg(msg){
+    return new Promise((res,rej)=>{
+      const r=this._s('messages','readwrite').put(msg);
+      r.onsuccess=()=>res();r.onerror=rej;
+    });
+  },
+  async getById(id){
+    return new Promise((res,rej)=>{
+      const r=this._s('messages','readonly').get(id);
+      r.onsuccess=()=>res(r.result);r.onerror=rej;
     });
   },
   async del(id){
@@ -1064,7 +1390,11 @@ const DB={
     });
   },
   async clearS(){return new Promise((r,j)=>{const q=this._s('settings','readwrite').clear();q.onsuccess=()=>r();q.onerror=j})},
-  async exportAll(){return{messages:await this.getAll(),settings:await this.allS(),notebooks:await this.getAllBooks(),exportTime:new Date().toISOString()}},
+  async exportAll(){
+    let notebooks=[];
+    try{notebooks=await this.getAllBooks()}catch(e){}
+    return{messages:await this.getAll(),settings:await this.allS(),notebooks:notebooks,archives:JSON.parse(localStorage.getItem('pager_archives')||'[]'),novels:JSON.parse(localStorage.getItem('pager_novels')||'[]'),exportTime:new Date().toISOString()};
+  },
   async importAll(data){
     await this.clearMsg();await this.clearS();
     try{await this.clearBooks()}catch(e){}
@@ -1075,9 +1405,17 @@ const DB={
     }
     if(data.settings){for(const[k,v]of Object.entries(data.settings))await this.setS(k,v)}
     if(data.notebooks){
-      const tx=this.db.transaction('notebooks','readwrite'),s=tx.objectStore('notebooks');
-      data.notebooks.forEach(b=>{const n={...b};delete n.id;s.add(n)});
-      await new Promise((r,j)=>{tx.oncomplete=r;tx.onerror=j});
+      try{
+        const tx=this.db.transaction('notebooks','readwrite'),s=tx.objectStore('notebooks');
+        data.notebooks.forEach(b=>{const n={...b};delete n.id;s.add(n)});
+        await new Promise((r,j)=>{tx.oncomplete=r;tx.onerror=j});
+      }catch(e){}
+    }
+    if(data.archives){
+      try{localStorage.setItem('pager_archives',JSON.stringify(data.archives))}catch(e){}
+    }
+    if(data.novels){
+      try{localStorage.setItem('pager_novels',JSON.stringify(data.novels))}catch(e){}
     }
   },
   async autoBackup(){
@@ -1094,7 +1432,6 @@ const DB={
     }catch(e){}
     return null;
   },
-  // ===== 笔记本方法 =====
   async addBook(book){
     return new Promise((res,rej)=>{
       const r=this._s('notebooks','readwrite').add(book);
@@ -1144,20 +1481,86 @@ function showConfirm(text,onOk,danger=false){
   _cfClean=clean;
 }
 
+function generateId(){return Date.now().toString(36)+'_'+Math.random().toString(36).substring(2,8)}
+
+// ========== 预设管理器 ==========
+const Presets={
+  CHAR_KEY:'pager_charPresets',
+  APPEAR_KEY:'pager_appearPresets',
+
+  _load(key){
+    try{const d=localStorage.getItem(key);return d?JSON.parse(d):[];}catch(e){return[]}
+  },
+  _save(key,list){
+    try{localStorage.setItem(key,JSON.stringify(list))}catch(e){showToast('预设保存失败')}
+  },
+
+  getCharPresets(){return this._load(this.CHAR_KEY)},
+  saveCharPreset(name,data){
+    const list=this.getCharPresets();
+    list.push({id:generateId(),name,data,time:Date.now()});
+    this._save(this.CHAR_KEY,list);
+  },
+  deleteCharPreset(id){
+    let list=this.getCharPresets();
+    list=list.filter(p=>p.id!==id);
+    this._save(this.CHAR_KEY,list);
+  },
+
+  getAppearPresets(){return this._load(this.APPEAR_KEY)},
+  saveAppearPreset(name,data){
+    const list=this.getAppearPresets();
+    list.push({id:generateId(),name,data,time:Date.now()});
+    this._save(this.APPEAR_KEY,list);
+  },
+  deleteAppearPreset(id){
+    let list=this.getAppearPresets();
+    list=list.filter(p=>p.id!==id);
+    this._save(this.APPEAR_KEY,list);
+  }
+};
+
 // ========== App ==========
 const App={
   sender:'me',
-  s:{myName:'我',otherName:'对方',myNote:'',otherNote:'',theme:'black',bgImage:'',bubbleShape:'round',bubbleSize:14,myBubbleColor:'#003300',otherBubbleColor:'#1a2a1a',myTextColor:'#00ff41',otherTextColor:'#00ff41',typewriter:false,twSpeed:50,skin:'default',msgAnim:'default'},
+  // 多人物：myChars和otherChars数组，每个元素{id,name,note}
+  myChars:[{id:'default_me',name:'我',note:''}],
+  otherChars:[{id:'default_other',name:'对方',note:''}],
+  currentCharId:'default_me', // 当前选中的人物id
+  s:{theme:'black',bgImage:'',bubbleShape:'round',bubbleSize:14,myBubbleColor:'#003300',otherBubbleColor:'#1a2a1a',myTextColor:'#00ff41',otherTextColor:'#00ff41',typewriter:false,twSpeed:50,skin:'default',msgAnim:'default',fullscreen:false},
   PAGE_SIZE:60,loadedCount:0,totalCount:0,allLoaded:false,isLoadingMore:false,
   multiMode:false,selectedIds:new Set(),
   searchResults:[],searchIdx:-1,
   longTimer:null,longFired:false,
   _editClean:null,
-  // 撤回栈
   undoStack:[],
   MAX_UNDO:20,
-  // 打字机
   twQueue:[],twRunning:false,
+  insertAfterId:null,
+
+  // 获取人物名称（通过charId查找）
+  getCharName(charId){
+    if(!charId)return '未知';
+    const mc=this.myChars.find(c=>c.id===charId);
+    if(mc)return mc.name||'未命名';
+    const oc=this.otherChars.find(c=>c.id===charId);
+    if(oc)return oc.name||'未命名';
+    return charId;// 兼容旧数据
+  },
+  // 获取人物备注
+  getCharNote(charId){
+    const mc=this.myChars.find(c=>c.id===charId);
+    if(mc)return mc.note||'';
+    const oc=this.otherChars.find(c=>c.id===charId);
+    if(oc)return oc.note||'';
+    return '';
+  },
+  // 判断charId属于哪一边
+  getCharSide(charId){
+    if(this.myChars.find(c=>c.id===charId))return 'me';
+    if(this.otherChars.find(c=>c.id===charId))return 'other';
+    return 'me';
+  },
 
   async init(){
     const bar=document.getElementById('bootBar');
@@ -1168,7 +1571,6 @@ const App={
     const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
 
     try{
-      // 阶段1：系统检查
       showLog(0);
       setProgress(5,'SYSTEM CHECK...');
       await wait(800);
@@ -1176,7 +1578,6 @@ const App={
       setProgress(15,'SYSTEM OK');
       await wait(300);
 
-      // 阶段2：加载数据库
       showLog(1);
       setProgress(20,'LOADING DATABASE...');
       await DB.init();
@@ -1192,7 +1593,6 @@ const App={
       setProgress(40,'DATABASE READY');
       await wait(400);
 
-      // 阶段3：加载设置
       showLog(2);
       setProgress(45,'LOADING SETTINGS...');
       await this.loadS();
@@ -1202,7 +1602,6 @@ const App={
       setProgress(60,'SETTINGS LOADED');
       await wait(300);
 
-      // 阶段4：渲染消息
       showLog(3);
       setProgress(65,'RENDERING MESSAGES...');
       await this.render();
@@ -1212,16 +1611,15 @@ const App={
       setProgress(80,'MESSAGES READY');
       await wait(300);
 
-      // 阶段5：加载笔记本
       showLog(4);
-      setProgress(85,'LOADING NOTEBOOK...');
-      await Notebook.init();
+      setProgress(85,'LOADING MODULES...');
+      ArchiveManager.init();
+      NovelReader.init();
       await wait(600);
       doneLog(4);
       setProgress(95,'NOTEBOOK READY');
       await wait(400);
 
-      // 阶段6：完成
       showLog(5);
       doneLog(5);
       setProgress(100,'SYSTEM READY');
@@ -1234,7 +1632,7 @@ const App={
       await wait(600);
       const boot=document.getElementById('bootScreen');
       boot.classList.add('fade-out');
-      setTimeout(()=>{boot.style.display='none';Welcome.show()},600);
+      setTimeout(()=>{boot.style.display='none';Welcome.show()},700);
     }catch(e){
       console.error(e);
       setProgress(100,'ERROR: INIT FAILED');
@@ -1247,19 +1645,46 @@ const App={
     }
   },
 
-  async loadS(){const sv=await DB.allS();Object.keys(this.s).forEach(k=>{if(sv[k]!==undefined)this.s[k]=sv[k]})},
+  async loadS(){
+    const sv=await DB.allS();
+    Object.keys(this.s).forEach(k=>{if(sv[k]!==undefined)this.s[k]=sv[k]});
+    // 加载人物数据
+    if(sv.myChars){
+      try{this.myChars=JSON.parse(sv.myChars)}catch(e){this.myChars=[{id:'default_me',name:'我',note:''}]}
+    }
+    if(sv.otherChars){
+      try{this.otherChars=JSON.parse(sv.otherChars)}catch(e){this.otherChars=[{id:'default_other',name:'对方',note:''}]}
+    }
+    if(sv.currentCharId)this.currentCharId=sv.currentCharId;
+    // 确保至少有一个人物
+    if(this.myChars.length===0)this.myChars=[{id:'default_me',name:'我',note:''}];
+    if(this.otherChars.length===0)this.otherChars=[{id:'default_other',name:'对方',note:''}];
+    // 确保currentCharId有效
+    const allChars=[...this.myChars,...this.otherChars];
+    if(!allChars.find(c=>c.id===this.currentCharId)){
+      this.currentCharId=this.myChars[0].id;
+      this.sender='me';
+    }else{
+      this.sender=this.getCharSide(this.currentCharId);
+    }
+  },
+
+  async saveChars(){
+    try{
+      await DB.setS('myChars',JSON.stringify(this.myChars));
+      await DB.setS('otherChars',JSON.stringify(this.otherChars));
+      await DB.setS('currentCharId',this.currentCharId);
+    }catch(e){console.error('saveChars error:',e)}
+  },
+
   async saveS(k,v){this.s[k]=v;try{await DB.setS(k,v)}catch(e){console.error('saveS error:',e)}},
 
   applyS(){
     const s=this.s;
     document.body.setAttribute('data-theme',s.theme);
     document.querySelectorAll('.theme-option').forEach(e=>e.classList.toggle('active',e.dataset.theme===s.theme));
-    document.getElementById('myName').value=s.myName;
-    document.getElementById('otherName').value=s.otherName;
-    document.getElementById('myNote').value=s.myNote;
-    document.getElementById('otherNote').value=s.otherNote;
-    document.getElementById('senderMe').textContent=s.myName||'我';
-    document.getElementById('senderOther').textContent=s.otherName||'对方';
+    // 更新发送者按钮文字
+    this.updateSenderButtons();
     this.applyBg();
     document.querySelectorAll('.bubble-shape-option').forEach(e=>e.classList.toggle('active',e.dataset.shape===s.bubbleShape));
     document.getElementById('bubbleSize').value=s.bubbleSize;
@@ -1268,7 +1693,6 @@ const App={
     document.getElementById('myBubbleColorPreview').style.background=s.myBubbleColor;
     document.getElementById('otherBubbleColor').value=s.otherBubbleColor;
     document.getElementById('otherBubbleColorPreview').style.background=s.otherBubbleColor;
-    // 打字机
     const twBtn=document.getElementById('twToggle');
     twBtn.textContent=s.typewriter?'开启':'关闭';
     twBtn.classList.toggle('active',s.typewriter);
@@ -1279,11 +1703,265 @@ const App={
     document.getElementById('otherTextColor').value=s.otherTextColor||'#00ff41';
     document.getElementById('otherTextColorPreview').style.background=s.otherTextColor||'#00ff41';
     this.applyShape();this.applyColors();
-    // 外壳
     this.applySkin();
     document.querySelectorAll('.skin-option').forEach(e=>e.classList.toggle('active',e.dataset.skin===s.skin));
-    // 动画
     document.querySelectorAll('.anim-option').forEach(e=>e.classList.toggle('active',e.dataset.anim===s.msgAnim));
+    document.getElementById('fullscreenSwitch').classList.toggle('active',s.fullscreen);
+    // 渲染人物列表
+    this.renderCharList();
+    // 渲染预设
+    this.renderCharPresets();
+    this.renderAppearPresets();
+  },
+
+  updateSenderButtons(){
+    const side=this.getCharSide(this.currentCharId);
+    this.sender=side==='other'?'other':'me';
+    document.querySelectorAll('.sender-option').forEach(b=>b.classList.remove('active'));
+    if(this.sender==='me'){
+      document.getElementById('senderMe').classList.add('active');
+    }else if(this.sender==='other'){
+      document.getElementById('senderOther').classList.add('active');
+    }
+    const curChar=this.myChars.find(c=>c.id===this.currentCharId)||this.otherChars.find(c=>c.id===this.currentCharId);
+    const curName=curChar?curChar.name:'未选择';
+    document.getElementById('senderMe').textContent='我方'+(this.sender==='me'?'·'+curName:'');
+    document.getElementById('senderOther').textContent='对方'+(this.sender==='other'?'·'+curName:'');
+  },
+
+  // ===== 人物列表渲染 =====
+  renderCharList(){
+    this._renderCharGroup('myCharList',this.myChars,'me');
+    this._renderCharGroup('otherCharList',this.otherChars,'other');
+  },
+  _renderCharGroup(containerId,chars,side){
+    const container=document.getElementById(containerId);
+    container.innerHTML='';
+    chars.forEach((ch,idx)=>{
+      const card=document.createElement('div');
+      card.className='character-card';
+      card.dataset.charId=ch.id;
+      const isOnly=chars.length<=1;
+
+      card.innerHTML=`
+        <div class="char-row">
+          <span class="char-label">名称</span>
+          <input type="text" class="char-input" data-field="name" value="${this.escapeHtmlAttr(ch.name)}" placeholder="输入名称" maxlength="20">
+          ${isOnly?'':'<button class="char-del" title="删除"><i class="bi bi-trash"></i></button>'}
+        </div>
+        <div class="char-row">
+          <span class="char-label">备注</span>
+          <input type="text" class="char-input" data-field="note" value="${this.escapeHtmlAttr(ch.note)}" placeholder="备注（可选）" maxlength="50">
+        </div>
+      `;
+
+      // 名称输入
+      card.querySelector('[data-field="name"]').addEventListener('input',e=>{
+        ch.name=e.target.value;
+        this.saveChars();
+        this.updateSenderButtons();
+      });
+      // 备注输入
+      card.querySelector('[data-field="note"]').addEventListener('input',e=>{
+        ch.note=e.target.value;
+        this.saveChars();
+      });
+      // 删除按钮
+      const delBtn=card.querySelector('.char-del');
+      if(delBtn){
+        delBtn.addEventListener('click',()=>{
+          showConfirm(`删除人物「${ch.name||'未命名'}」？`,()=>{
+            const arr=side==='me'?this.myChars:this.otherChars;
+            const i=arr.findIndex(c=>c.id===ch.id);
+            if(i>-1)arr.splice(i,1);
+            if(this.currentCharId===ch.id){
+              this.currentCharId=arr.length>0?arr[0].id:this.myChars[0].id;
+            }
+            this.saveChars();
+            this.renderCharList();
+            this.updateSenderButtons();
+          },true);
+        });
+      }
+      container.appendChild(card);
+    });
+  },
+
+  escapeHtmlAttr(str){
+    if(!str)return '';
+    return str.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  },
+
+  // ===== 人物选择浮窗 =====
+  showCharPicker(side){
+    const picker=document.getElementById('charPicker');
+    const grid=document.getElementById('charPickerGrid');
+    const title=document.getElementById('charPickerTitle');
+    const chars=side==='me'?this.myChars:this.otherChars;
+
+    // 如果只有一个人物，直接选中
+    if(chars.length===1){
+      this.currentCharId=chars[0].id;
+      this.sender=side;
+      this.saveChars();
+      this.updateSenderButtons();
+      this.hideCharPicker();
+      return;
+    }
+
+    title.textContent=side==='me'?'选择我方人物':'选择对方人物';
+    grid.innerHTML='';
+    chars.forEach(ch=>{
+      const item=document.createElement('div');
+      item.className='char-picker-item'+(ch.id===this.currentCharId?' active':'');
+      item.textContent=ch.name||'未命名';
+      item.addEventListener('click',()=>{
+        this.currentCharId=ch.id;
+        this.sender=side;
+        this.saveChars();
+        this.updateSenderButtons();
+        this.hideCharPicker();
+      });
+      grid.appendChild(item);
+    });
+    picker.classList.add('show');
+  },
+  hideCharPicker(){
+    document.getElementById('charPicker').classList.remove('show');
+  },
+
+  // ===== 预设渲染 =====
+  renderCharPresets(){
+    const list=document.getElementById('charPresetList');
+    const presets=Presets.getCharPresets();
+    list.innerHTML='';
+    if(presets.length===0){
+      list.innerHTML='<div class="preset-empty">暂无预设</div>';
+      return;
+    }
+    presets.forEach(p=>{
+      const item=document.createElement('div');
+      item.className='preset-item';
+      item.innerHTML=`
+        <span class="preset-item-name">${this.escapeHtml(p.name)}</span>
+        <div class="preset-item-actions">
+          <button class="preset-item-btn" data-action="load" title="加载"><i class="bi bi-box-arrow-in-down"></i></button>
+          <button class="preset-item-btn danger" data-action="del" title="删除"><i class="bi bi-trash"></i></button>
+        </div>
+      `;
+      item.querySelector('[data-action="load"]').addEventListener('click',e=>{
+        e.stopPropagation();
+        showConfirm(`加载预设「${p.name}」？当前人物设置将被覆盖。`,()=>{
+          this.loadCharPreset(p.data);
+        });
+      });
+      item.querySelector('[data-action="del"]').addEventListener('click',e=>{
+        e.stopPropagation();
+        showConfirm(`删除预设「${p.name}」？`,()=>{
+          Presets.deleteCharPreset(p.id);
+          this.renderCharPresets();
+          showToast('预设已删除');
+        },true);
+      });
+      list.appendChild(item);
+    });
+  },
+  renderAppearPresets(){
+    const list=document.getElementById('appearPresetList');
+    const presets=Presets.getAppearPresets();
+    list.innerHTML='';
+    if(presets.length===0){
+      list.innerHTML='<div class="preset-empty">暂无预设</div>';
+      return;
+    }
+    presets.forEach(p=>{
+      const item=document.createElement('div');
+      item.className='preset-item';
+      item.innerHTML=`
+        <span class="preset-item-name">${this.escapeHtml(p.name)}</span>
+        <div class="preset-item-actions">
+          <button class="preset-item-btn" data-action="load" title="加载"><i class="bi bi-box-arrow-in-down"></i></button>
+          <button class="preset-item-btn danger" data-action="del" title="删除"><i class="bi bi-trash"></i></button>
+        </div>
+      `;
+      item.querySelector('[data-action="load"]').addEventListener('click',e=>{
+        e.stopPropagation();
+        showConfirm(`加载预设「${p.name}」？当前外观设置将被覆盖。`,()=>{
+          this.loadAppearPreset(p.data);
+        });
+      });
+      item.querySelector('[data-action="del"]').addEventListener('click',e=>{
+        e.stopPropagation();
+        showConfirm(`删除预设「${p.name}」？`,()=>{
+          Presets.deleteAppearPreset(p.id);
+          this.renderAppearPresets();
+          showToast('预设已删除');
+        },true);
+      });
+      list.appendChild(item);
+    });
+  },
+
+  saveCurrentCharPreset(name){
+    const data={myChars:JSON.parse(JSON.stringify(this.myChars)),otherChars:JSON.parse(JSON.stringify(this.otherChars))};
+    Presets.saveCharPreset(name,data);
+    this.renderCharPresets();
+    showToast('人物预设已保存');
+  },
+  loadCharPreset(data){
+    this.myChars=data.myChars||[{id:'default_me',name:'我',note:''}];
+    this.otherChars=data.otherChars||[{id:'default_other',name:'对方',note:''}];
+    if(this.myChars.length===0)this.myChars=[{id:'default_me',name:'我',note:''}];
+    if(this.otherChars.length===0)this.otherChars=[{id:'default_other',name:'对方',note:''}];
+    this.currentCharId=this.myChars[0].id;
+    this.sender='me';
+    this.saveChars();
+    this.renderCharList();
+    this.updateSenderButtons();
+    showToast('人物预设已加载');
+  },
+
+  saveCurrentAppearPreset(name){
+    const data={};
+    const keys=['theme','bubbleShape','bubbleSize','myBubbleColor','otherBubbleColor','myTextColor','otherTextColor','skin','msgAnim'];
+    keys.forEach(k=>data[k]=this.s[k]);
+    Presets.saveAppearPreset(name,data);
+    this.renderAppearPresets();
+    showToast('外观预设已保存');
+  },
+  async loadAppearPreset(data){
+    const keys=['theme','bubbleShape','bubbleSize','myBubbleColor','otherBubbleColor','myTextColor','otherTextColor','skin','msgAnim'];
+    for(const k of keys){
+      if(data[k]!==undefined){
+        await this.saveS(k,data[k]);
+      }
+    }
+    this.applyS();
+    this.allLoaded=false;
+    await this.render();
+    showToast('外观预设已加载');
+  },
+
+  async resetChars(){
+    this.myChars=[{id:'default_me',name:'我',note:''}];
+    this.otherChars=[{id:'default_other',name:'对方',note:''}];
+    this.currentCharId='default_me';
+    this.sender='me';
+    await this.saveChars();
+    this.renderCharList();
+    this.updateSenderButtons();
+    showToast('人物已恢复初始设置');
+  },
+
+  async resetAppear(){
+    const defaults={theme:'black',bubbleShape:'round',bubbleSize:14,myBubbleColor:'#003300',otherBubbleColor:'#1a2a1a',myTextColor:'#00ff41',otherTextColor:'#00ff41',skin:'default',msgAnim:'default',bgImage:'',typewriter:false,twSpeed:50,fullscreen:false};
+    for(const[k,v]of Object.entries(defaults)){
+      await this.saveS(k,v);
+    }
+    this.applyS();
+    this.allLoaded=false;
+    await this.render();
+    showToast('外观已恢复初始设置');
   },
 
   applySkin(){
@@ -1300,12 +1978,13 @@ const App={
 
   applyShape(){
     const sh=this.s.bubbleShape,r=sh==='square'?'4px':sh==='pill'?'20px':'12px',c=sh==='pill'?'6px':'4px';
-    document.querySelectorAll('.message-bubble').forEach(b=>{b.style.borderRadius=r;const w=b.closest('.message-wrapper');if(w&&w.classList.contains('left'))b.style.borderBottomLeftRadius=c;else if(w)b.style.borderBottomRightRadius=c});
+    document.querySelectorAll('.message-bubble').forEach(b=>{const w=b.closest('.message-wrapper');if(w&&w.classList.contains('center'))return;b.style.borderRadius=r;if(w&&w.classList.contains('left'))b.style.borderBottomLeftRadius=c;else if(w)b.style.borderBottomRightRadius=c});
   },
 
   applyColors(){
     document.querySelectorAll('.message-wrapper.right .message-bubble').forEach(b=>{b.style.background=this.s.myBubbleColor;b.style.color=this.s.myTextColor||'#00ff41'});
     document.querySelectorAll('.message-wrapper.left .message-bubble').forEach(b=>{b.style.background=this.s.otherBubbleColor;b.style.color=this.s.otherTextColor||'#00ff41'});
+    document.querySelectorAll('.message-wrapper.center .message-bubble').forEach(b=>{b.style.background='transparent';b.style.color=''});
   },
 
   fmtTime(ts){const d=new Date(ts),p=n=>String(n).padStart(2,'0');return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())},
@@ -1327,31 +2006,102 @@ const App={
     const action=this.undoStack.pop();
     try{
       if(action.type==='delete'){
-        // 恢复消息
         const msg={sender:action.msg.sender,text:action.msg.text,timestamp:action.msg.timestamp};
+        if(action.msg.charId)msg.charId=action.msg.charId;
         await DB.add(msg);
         showToast('已恢复消息');
       }else if(action.type==='deleteMany'){
         for(const m of action.msgs){
           const msg={sender:m.sender,text:m.text,timestamp:m.timestamp};
+          if(m.charId)msg.charId=m.charId;
           await DB.add(msg);
         }
         showToast(`已恢复 ${action.msgs.length} 条消息`);
       }else if(action.type==='edit'){
-  try{
-    await DB.update(action.id,action.oldText);
-    showToast('已撤回编辑');
-  }catch(e){
-    showToast('该消息已被删除，无法撤回编辑');
-  }
-}
+        try{
+          await DB.update(action.id,action.oldText);
+          showToast('已撤回编辑');
+        }catch(e){
+          showToast('该消息已被删除，无法撤回编辑');
+        }
+      }
       this.allLoaded=false;
       await this.render();
     }catch(e){showToast('撤回失败')}
     this.updateUndoUI();
   },
 
-  // ===== 打字机效果 =====
+  isFullscreenSupported(){
+    return !!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen||document.documentElement.mozRequestFullScreen||document.documentElement.msRequestFullscreen);
+  },
+  isInFullscreen(){
+    return !!(document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement);
+  },
+  tryEnterFullscreen(){
+    const el=document.documentElement;
+    if(this.isInFullscreen())return;
+    if(!this.isFullscreenSupported()){
+      showToast('当前浏览器不支持全屏，请尝试添加到主屏幕');
+      this.saveS('fullscreen',false);
+      document.getElementById('fullscreenSwitch').classList.remove('active');
+      return;
+    }
+    const req=el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen||el.msRequestFullscreen;
+    try{
+      const result=req.call(el);
+      if(result&&result.catch){
+        result.catch(()=>{
+          showToast('全屏请求被拒绝');
+          this.saveS('fullscreen',false);
+          document.getElementById('fullscreenSwitch').classList.remove('active');
+        });
+      }
+    }catch(e){
+      showToast('全屏请求失败');
+      this.saveS('fullscreen',false);
+      document.getElementById('fullscreenSwitch').classList.remove('active');
+    }
+  },
+  exitFullscreen(){
+    if(!this.isInFullscreen())return;
+    const exit=document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen||document.msExitFullscreen;
+    if(exit){
+      try{
+        const result=exit.call(document);
+        if(result&&result.catch){result.catch(()=>{})}
+      }catch(e){}
+    }
+  },
+  updateFullscreenSwitch(){
+    const isFs=this.isInFullscreen();
+    const sw=document.getElementById('fullscreenSwitch');
+    sw.classList.toggle('active',isFs);
+    if(!isFs&&this.s.fullscreen){
+      this.s.fullscreen=false;
+      DB.setS('fullscreen',false).catch(()=>{});
+    }
+  },
+
+  enterInsertMode(msg){
+    this.insertAfterId=msg.id;
+    const preview=msg.text.length>15?msg.text.substring(0,15)+'...':msg.text;
+    let name='旁白';
+    if(msg.sender!=='system'){
+      name=msg.charId?this.getCharName(msg.charId):(msg.sender==='me'?'我方':'对方');
+    }
+    document.getElementById('insertIndicatorText').innerHTML='<i class="bi bi-arrow-return-right"></i> 插入到「'+name+'：'+this.escapeHtml(preview)+'」之后';
+    document.getElementById('insertIndicator').classList.add('show');
+    document.getElementById('msgInput').focus();
+    showToast('已进入插入模式');
+  },
+  exitInsertMode(){
+    this.insertAfterId=null;
+    document.getElementById('insertIndicator').classList.remove('show');
+  },
+  escapeHtml(str){
+    const div=document.createElement('div');div.textContent=str;return div.innerHTML;
+  },
+
   typewriterEffect(bubble,text,speed){
     return new Promise(resolve=>{
       bubble.textContent='';
@@ -1374,7 +2124,7 @@ const App={
     });
   },
 
-doSearch(keyword){
+  doSearch(keyword){
     document.querySelectorAll('.message-bubble.highlight').forEach(b=>b.classList.remove('highlight'));
     this.searchResults=[];this.searchIdx=-1;
     if(!keyword){document.getElementById('searchInfo').textContent='';return}
@@ -1492,8 +2242,31 @@ doSearch(keyword){
     showToast('已加载所有消息');
   },
 
+  // 根据消息数据决定显示在左边还是右边
+  getMsgSide(msg){
+    if(msg.sender==='system')return 'center';
+    // 新消息有charId字段
+    if(msg.charId){
+      return this.getCharSide(msg.charId)==='me'?'right':'left';
+    }
+    // 兼容旧消息
+    return msg.sender==='me'?'right':'left';
+  },
+  // 获取消息的显示名称
+  getMsgDisplayName(msg){
+    if(msg.sender==='system')return '';
+    if(msg.charId){
+      const name=this.getCharName(msg.charId);
+      const note=this.getCharNote(msg.charId);
+      return note?name+'（'+note+'）':name;
+    }
+    // 兼容旧消息：旧消息没有charId，用sender字段
+    return msg.sender==='me'?'我':'对方';
+  },
+
   createEl(msg){
-    const isM=this.multiMode,side=msg.sender==='me'?'right':'left';
+    const isM=this.multiMode;
+    const side=this.getMsgSide(msg);
     const w=document.createElement('div');
     w.className='message-wrapper '+side+(isM?' selectable':'');
     w.dataset.anim=this.s.msgAnim||'default';
@@ -1501,11 +2274,14 @@ doSearch(keyword){
     if(isM&&this.selectedIds.has(msg.id))w.classList.add('selected');
 
     const sender=document.createElement('div');sender.className='message-sender';
-    sender.textContent=msg.sender==='me'?this.s.myName:this.s.otherName;
+    sender.textContent=this.getMsgDisplayName(msg);
+
     const bubble=document.createElement('div');bubble.className='message-bubble';
-    bubble.textContent=msg.text;bubble.style.fontSize=this.s.bubbleSize+'px';
+    bubble.textContent=msg.text;
+    if(msg.sender!=='system'){bubble.style.fontSize=this.s.bubbleSize+'px'}
     const time=document.createElement('div');time.className='message-time';
-    time.textContent=this.fmtTime(msg.timestamp);
+    if(msg.sender==='system'){time.style.display='none'}
+    else{time.textContent=this.fmtTime(msg.timestamp)}
 
     if(isM){
       const cb=document.createElement('div');cb.className='select-checkbox';
@@ -1555,16 +2331,15 @@ doSearch(keyword){
       {icon:'<i class="bi bi-trash"></i>',text:'删除',danger:true,fn:()=>{
         this.hideCtx();
         showConfirm('确定删除这条消息？',async()=>{
-          // 保存到undo
-          const allMsgs=await DB.getAll();
-          const original=allMsgs.find(m=>m.id===msg.id);
-          if(original)this.pushUndo({type:'delete',msg:{sender:original.sender,text:original.text,timestamp:original.timestamp}});
+          const original=await DB.getById(msg.id);
+          if(original)this.pushUndo({type:'delete',msg:{sender:original.sender,text:original.text,timestamp:original.timestamp,charId:original.charId||null}});
           await DB.del(msg.id);
           const el=document.querySelector(`.message-wrapper[data-id="${msg.id}"]`);
           if(el){el.style.transition='all .25s';el.style.opacity='0';el.style.transform='scale(.8)';setTimeout(()=>el.remove(),260)}
           showToast('已删除');
         },true);
       }},
+      {icon:'<i class="bi bi-arrow-return-right"></i>',text:'在此后插入',fn:()=>{this.hideCtx();this.enterInsertMode(msg)}},
       {div:true},
       {icon:'<i class="bi bi-check2-square"></i>',text:'多选',fn:()=>{this.hideCtx();this.enterMulti(msg.id)}}
     ];
@@ -1613,7 +2388,6 @@ doSearch(keyword){
     const onC=()=>clean();
     const onS=async()=>{
       const nt=ta.value.trim();if(!nt){showToast('消息不能为空');return}
-      // undo
       this.pushUndo({type:'edit',id:msg.id,oldText:msg.text});
       try{
         await DB.update(msg.id,nt);msg.text=nt;
@@ -1635,12 +2409,13 @@ doSearch(keyword){
     this.refreshMulti();
   },
   exitMulti(){
-  this.multiMode=false;this.selectedIds.clear();
-  document.getElementById('pagerContainer').classList.remove('multi-mode');
-  document.getElementById('multiSelectBar').classList.remove('show');
-  this.allLoaded=false;
-  this.render();
-},
+    this.multiMode=false;this.selectedIds.clear();
+    this.exitInsertMode();
+    document.getElementById('pagerContainer').classList.remove('multi-mode');
+    document.getElementById('multiSelectBar').classList.remove('show');
+    this.allLoaded=false;
+    this.render();
+  },
   updateMultiInfo(){document.getElementById('multiSelectInfo').textContent='已选 '+this.selectedIds.size+' 条'},
   async refreshMulti(){
     const c=document.getElementById('chatMessages');
@@ -1660,61 +2435,111 @@ doSearch(keyword){
     });
     this.applyShape();this.applyColors();this.updateMultiInfo();
     this.allLoaded=true;
-this.loadedCount=allMsgs.length;
-this.totalCount=allMsgs.length;
+    this.loadedCount=allMsgs.length;
+    this.totalCount=allMsgs.length;
   },
 
   // ===== 发送 =====
   async sendMessage(){
-  const inp=document.getElementById('msgInput'),text=inp.value.trim();if(!text)return;
-  let ts;
-  const timeToggle=document.getElementById('timeToggle');
-  if(timeToggle.classList.contains('active')){
-    const cv=document.getElementById('customTimeInput').value;
-    ts=cv?new Date(cv).getTime():Date.now();
-    if(isNaN(ts))ts=Date.now();
-  }else{ts=Date.now()}
-  const msg={sender:this.sender,text,timestamp:ts};
-  let id;
-  try{
-    id=await DB.add(msg);
-  }catch(e){
-    showToast('发送失败');return;
-  }
-  msg.id=id;
-  const c=document.getElementById('chatMessages');
-this.loadedCount++;
-this.totalCount++;
-const newDate=new Date(ts);
-const newDateStr=newDate.getFullYear()+'-'+String(newDate.getMonth()+1).padStart(2,'0')+'-'+String(newDate.getDate()).padStart(2,'0');
-let needDivider=true;
-const allDividers=c.querySelectorAll('.date-divider span');
-for(let i=0;i<allDividers.length;i++){
-  if(allDividers[i].textContent.trim()===newDateStr){needDivider=false;break}
-}
-if(needDivider){
-  const div=document.createElement('div');div.className='date-divider';
-  div.innerHTML='<span>'+newDateStr+'</span>';c.appendChild(div);
-}
-const el=this.createEl(msg);c.appendChild(el);
-  this.applyShape();this.applyColors();
-  inp.value='';inp.style.height='auto';
-  if(this.s.typewriter){
-    const bubble=el.querySelector('.message-bubble');
-    await this.typewriterEffect(bubble,text,this.s.twSpeed);
-  }
-  this.scrollBottom();
-  DB.autoBackup();
-},
+    const inp=document.getElementById('msgInput'),text=inp.value.trim();if(!text)return;
+    let ts;
+    const timeToggle=document.getElementById('timeToggle');
+    if(timeToggle.classList.contains('active')){
+      const cv=document.getElementById('customTimeInput').value;
+      ts=cv?new Date(cv).getTime():Date.now();
+      if(isNaN(ts))ts=Date.now();
+    }else{ts=Date.now()}
+
+    // 确定sender和charId
+    let senderValue=this.sender;
+    let charId=null;
+    if(senderValue==='system'){
+      senderValue='system';
+      charId=null;
+    }else{
+      charId=this.currentCharId;
+      senderValue=this.getCharSide(charId);
+    }
+
+    const isInsert=this.insertAfterId!==null;
+
+    if(isInsert){
+      try{
+        const allMsgs=await DB.getAll();
+        allMsgs.sort((a,b)=>a.timestamp-b.timestamp);
+        const targetIdx=allMsgs.findIndex(m=>m.id===this.insertAfterId);
+        if(targetIdx===-1){
+          showToast('目标消息已不存在');
+          this.exitInsertMode();
+          return;
+        }
+        const targetMsg=allMsgs[targetIdx];
+        const nextMsg=allMsgs[targetIdx+1];
+        if(!timeToggle.classList.contains('active')){
+          if(nextMsg){
+            ts=Math.floor((targetMsg.timestamp+nextMsg.timestamp)/2);
+          }else{
+            ts=targetMsg.timestamp+1000;
+          }
+        }
+        const msg={sender:senderValue,text,timestamp:ts};
+        if(charId)msg.charId=charId;
+        await DB.add(msg);
+        inp.value='';inp.style.height='auto';
+        this.exitInsertMode();
+        this.allLoaded=false;
+        await this.render();
+        DB.autoBackup();
+        showToast('消息已插入');
+      }catch(e){
+        console.error('insert error:',e);
+        showToast('插入失败');
+      }
+      return;
+    }
+
+    const msg={sender:senderValue,text,timestamp:ts};
+    if(charId)msg.charId=charId;
+    let id;
+    try{
+      id=await DB.add(msg);
+    }catch(e){
+      showToast('发送失败');return;
+    }
+    msg.id=id;
+    const c=document.getElementById('chatMessages');
+    this.loadedCount++;
+    this.totalCount++;
+    const newDate=new Date(ts);
+    const newDateStr=newDate.getFullYear()+'-'+String(newDate.getMonth()+1).padStart(2,'0')+'-'+String(newDate.getDate()).padStart(2,'0');
+    let needDivider=true;
+    const allDividers=c.querySelectorAll('.date-divider span');
+    for(let i=0;i<allDividers.length;i++){
+      if(allDividers[i].textContent.trim()===newDateStr){needDivider=false;break}
+    }
+    if(needDivider){
+      const div=document.createElement('div');div.className='date-divider';
+      div.innerHTML='<span>'+newDateStr+'</span>';c.appendChild(div);
+    }
+    const el=this.createEl(msg);c.appendChild(el);
+    this.applyShape();this.applyColors();
+    inp.value='';inp.style.height='auto';
+    if(this.s.typewriter){
+      const bubble=el.querySelector('.message-bubble');
+      await this.typewriterEffect(bubble,text,this.s.twSpeed);
+    }
+    this.scrollBottom();
+    DB.autoBackup();
+  },
 
   scrollBottom(){const a=document.getElementById('chatArea');requestAnimationFrame(()=>{a.scrollTop=a.scrollHeight})},
   updateTime(){const n=new Date(),p=v=>String(v).padStart(2,'0');document.getElementById('timeDisplay').textContent=p(n.getHours())+':'+p(n.getMinutes())},
 
   compress(url,mw,q){
-  return new Promise((r,rej)=>{
-    const img=new Image();
-    img.onerror=()=>rej(new Error('图片加载失败'));
-    img.onload=()=>{
+    return new Promise((r,rej)=>{
+      const img=new Image();
+      img.onerror=()=>rej(new Error('图片加载失败'));
+      img.onload=()=>{
         const cv=document.createElement('canvas');let w=img.width,h=img.height;
         if(w>mw){h=(mw/w)*h;w=mw}cv.width=w;cv.height=h;
         cv.getContext('2d').drawImage(img,0,0,w,h);r(cv.toDataURL('image/jpeg',q));
@@ -1722,28 +2547,28 @@ const el=this.createEl(msg);c.appendChild(el);
     });
   },
 
-  // ===== 导出TXT =====
   async exportTxt(){
     const msgs=await DB.getAll();
     if(msgs.length===0){showToast('没有消息可导出');return}
+    msgs.sort((a,b)=>a.timestamp-b.timestamp);
     let txt='═══════════════════════════════\n';
     txt+='  复古寻呼机 - 聊天记录导出\n';
     txt+='  导出时间: '+new Date().toLocaleString()+'\n';
-    txt+='  '+this.s.myName+' 与 '+this.s.otherName+' 的对话\n';
     txt+='═══════════════════════════════\n\n';
     let lastDate='';
     msgs.forEach(m=>{
       const d=new Date(m.timestamp);
       const dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       if(dateStr!==lastDate){
-        txt+='──── '+dateStr+' ────\n\n';
+        txt+='\n──── '+dateStr+' ────\n\n';
         lastDate=dateStr;
       }
-      const timeStr=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');
-      const name=m.sender==='me'?this.s.myName:this.s.otherName;
-      const side=m.sender==='me'?'[右]':'[左]';
-      txt+=side+' '+name+' ('+timeStr+')\n';
-      txt+=m.text+'\n\n';
+      if(m.sender==='system'){
+        txt+='  「'+m.text+'」\n\n';
+      }else{
+        const name=m.charId?this.getCharName(m.charId):(m.sender==='me'?'我':'对方');
+        txt+=name+'：'+m.text+'\n\n';
+      }
     });
     txt+='═══════════════════════════════\n';
     txt+='  共 '+msgs.length+' 条消息\n';
@@ -1773,13 +2598,51 @@ const el=this.createEl(msg);c.appendChild(el);
     document.getElementById('msgInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();this.sendMessage()}});
     document.getElementById('msgInput').addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'});
 
-    // 发送者
-    document.querySelectorAll('.sender-option').forEach(btn=>{
-      btn.addEventListener('click',()=>{
-        document.querySelectorAll('.sender-option').forEach(b=>b.classList.remove('active'));
-        btn.classList.add('active');this.sender=btn.dataset.sender;
-      });
+    // 发送者选择（我方/对方/旁白）
+    document.getElementById('senderMe').addEventListener('click',()=>{
+      this.hideCharPicker();
+      document.querySelectorAll('.sender-option').forEach(b=>b.classList.remove('active'));
+      document.getElementById('senderMe').classList.add('active');
+      // 如果当前人物已在我方，直接用；否则切换到我方第一个
+      if(this.getCharSide(this.currentCharId)!=='me'){
+        this.currentCharId=this.myChars[0].id;
+      }
+      this.sender='me';
+      // 如果我方有多个人物则弹出选择
+      if(this.myChars.length>1){
+        this.showCharPicker('me');
+      }else{
+        this.currentCharId=this.myChars[0].id;
+        this.saveChars();
+      }
+      this.updateSenderButtons();
     });
+    document.getElementById('senderOther').addEventListener('click',()=>{
+      this.hideCharPicker();
+      document.querySelectorAll('.sender-option').forEach(b=>b.classList.remove('active'));
+      document.getElementById('senderOther').classList.add('active');
+      if(this.getCharSide(this.currentCharId)!=='other'){
+        this.currentCharId=this.otherChars[0].id;
+      }
+      this.sender='other';
+      if(this.otherChars.length>1){
+        this.showCharPicker('other');
+      }else{
+        this.currentCharId=this.otherChars[0].id;
+        this.saveChars();
+      }
+      this.updateSenderButtons();
+    });
+    document.getElementById('senderSystem').addEventListener('click',()=>{
+      this.hideCharPicker();
+      document.querySelectorAll('.sender-option').forEach(b=>b.classList.remove('active'));
+      document.getElementById('senderSystem').classList.add('active');
+      this.sender='system';
+    });
+
+    // 点击其他区域关闭浮窗
+    document.getElementById('chatArea').addEventListener('click',()=>this.hideCharPicker());
+    document.getElementById('msgInput').addEventListener('focus',()=>this.hideCharPicker());
 
     // 自定义时间
     document.getElementById('timeToggle').addEventListener('click',function(){
@@ -1787,6 +2650,7 @@ const el=this.createEl(msg);c.appendChild(el);
       this.classList.toggle('active',active);
       const inp=document.getElementById('customTimeInput');
       inp.disabled=!active;
+      document.getElementById('timeShortcuts').style.display=active?'flex':'none';
       if(active&&!inp.value){
         const now=new Date();
         const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
@@ -1794,9 +2658,33 @@ const el=this.createEl(msg);c.appendChild(el);
       }
     });
 
+    document.querySelectorAll('.time-shortcut-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const offset=parseInt(btn.dataset.offset);
+        const inp=document.getElementById('customTimeInput');
+        const toggle=document.getElementById('timeToggle');
+        if(!toggle.classList.contains('active')){
+          toggle.classList.add('active');
+          inp.disabled=false;
+          document.getElementById('timeShortcuts').style.display='flex';
+        }
+        let currentTime;
+        if(offset===0){
+          currentTime=Date.now();
+        }else{
+          currentTime=inp.value?new Date(inp.value).getTime():Date.now();
+          if(isNaN(currentTime))currentTime=Date.now();
+          currentTime=currentTime+offset;
+        }
+        const base=new Date(currentTime);
+        const local=new Date(base.getTime()-base.getTimezoneOffset()*60000).toISOString().slice(0,16);
+        inp.value=local;
+      });
+    });
+
     // 撤回
     document.getElementById('undoBtn').addEventListener('click',()=>this.performUndo());
-// 回到底部
+    // 滚动按钮
     document.getElementById('scrollBottomBtn').addEventListener('click',()=>this.scrollBottom());
     document.getElementById('scrollTopBtn').addEventListener('click',()=>{
       const a=document.getElementById('chatArea');
@@ -1809,11 +2697,17 @@ const el=this.createEl(msg);c.appendChild(el);
       document.getElementById('scrollBottomBtn').classList.toggle('show',!nearBottom);
       document.getElementById('scrollTopBtn').classList.toggle('show',!nearTop&&a.scrollTop>300);
       if(nearTop&&!this.allLoaded&&!this.isLoadingMore&&this.loadedCount>0){
-  this.loadMore();
-}
+        this.loadMore();
+      }
     });
+
     // 设置面板
-    document.getElementById('settingsBtn').addEventListener('click',()=>document.getElementById('settingsPanel').classList.add('show'));
+    document.getElementById('settingsBtn').addEventListener('click',()=>{
+      this.renderCharList();
+      this.renderCharPresets();
+      this.renderAppearPresets();
+      document.getElementById('settingsPanel').classList.add('show');
+    });
     document.getElementById('panelClose').addEventListener('click',()=>{document.getElementById('settingsPanel').classList.remove('show');this.allLoaded=false;this.render()});
 
     // Tab
@@ -1825,13 +2719,58 @@ const el=this.createEl(msg);c.appendChild(el);
       });
     });
 
-    // 人物
-    ['myName','otherName','myNote','otherNote'].forEach(id=>{
-      document.getElementById(id).addEventListener('input',e=>{
-        this.saveS(id,e.target.value);
-        if(id==='myName')document.getElementById('senderMe').textContent=e.target.value||'我';
-        if(id==='otherName')document.getElementById('senderOther').textContent=e.target.value||'对方';
-      });
+    // 添加人物按钮
+    document.getElementById('addMyCharBtn').addEventListener('click',()=>{
+      const newChar={id:generateId(),name:'人物'+(this.myChars.length+1),note:''};
+      this.myChars.push(newChar);
+      this.saveChars();
+      this.renderCharList();
+      showToast('已添加我方人物');
+    });
+    document.getElementById('addOtherCharBtn').addEventListener('click',()=>{
+      const newChar={id:generateId(),name:'人物'+(this.otherChars.length+1),note:''};
+      this.otherChars.push(newChar);
+      this.saveChars();
+      this.renderCharList();
+      showToast('已添加对方人物');
+    });
+
+    // 预设折叠展开
+    document.getElementById('charPresetHeader').addEventListener('click',()=>{
+      const body=document.getElementById('charPresetBody');
+      const arrow=document.getElementById('charPresetArrow');
+      body.classList.toggle('open');
+      arrow.classList.toggle('open');
+    });
+    document.getElementById('appearPresetHeader').addEventListener('click',()=>{
+      const body=document.getElementById('appearPresetBody');
+      const arrow=document.getElementById('appearPresetArrow');
+      body.classList.toggle('open');
+      arrow.classList.toggle('open');
+    });
+
+    // 人物预设
+    document.getElementById('charPresetSaveBtn').addEventListener('click',()=>{
+      const name=document.getElementById('charPresetNameInput').value.trim();
+      if(!name){showToast('请输入预设名称');return}
+      this.saveCurrentCharPreset(name);
+      document.getElementById('charPresetNameInput').value='';
+    });
+
+    // 外观预设
+    document.getElementById('appearPresetSaveBtn').addEventListener('click',()=>{
+      const name=document.getElementById('appearPresetNameInput').value.trim();
+      if(!name){showToast('请输入预设名称');return}
+      this.saveCurrentAppearPreset(name);
+      document.getElementById('appearPresetNameInput').value='';
+    });
+
+    // 重置按钮
+    document.getElementById('resetCharBtn').addEventListener('click',()=>{
+      showConfirm('恢复人物初始设置？所有人物将被清空（预设不受影响）',()=>this.resetChars(),true);
+    });
+    document.getElementById('resetAppearBtn').addEventListener('click',()=>{
+      showConfirm('恢复外观初始设置？所有外观设置将被重置（预设不受影响）',()=>this.resetAppear(),true);
     });
 
     // 主题
@@ -1846,7 +2785,7 @@ const el=this.createEl(msg);c.appendChild(el);
     document.getElementById('bgUploadArea').addEventListener('click',()=>document.getElementById('bgFileInput').click());
     document.getElementById('bgFileInput').addEventListener('change',e=>{
       const f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){showToast('图片不能超过5MB');return}
-      const r=new FileReader();r.onload=ev=>{this.compress(ev.target.result,800,.7).then(c=>{this.saveS('bgImage',c);this.applyBg();showToast('背景已更新')}).catch(()=>showToast('图片处理失败'))};r.readAsDataURL(f);r.readAsDataURL(f);e.target.value='';
+      const r=new FileReader();r.onload=ev=>{this.compress(ev.target.result,800,.7).then(c=>{this.saveS('bgImage',c);this.applyBg();showToast('背景已更新')}).catch(()=>showToast('图片处理失败'))};r.readAsDataURL(f);e.target.value='';
     });
     document.getElementById('clearBgBtn').addEventListener('click',()=>{this.saveS('bgImage','');this.applyBg();showToast('背景已清除')});
 
@@ -1985,8 +2924,12 @@ const el=this.createEl(msg);c.appendChild(el);
     document.getElementById('clearAllBtn').addEventListener('click',()=>{
       showConfirm('清除所有数据？不可恢复！',async()=>{
         await DB.clearMsg();await DB.clearS();
-        localStorage.removeItem('pager_backup');localStorage.removeItem('pager_backup_time');
-        this.s={myName:'我',otherName:'对方',myNote:'',otherNote:'',theme:'black',bgImage:'',bubbleShape:'round',bubbleSize:14,myBubbleColor:'#003300',otherBubbleColor:'#1a2a1a',myTextColor:'#00ff41',otherTextColor:'#00ff41',typewriter:false,twSpeed:50,skin:'default',msgAnim:'default'};
+        localStorage.removeItem('pager_backup');localStorage.removeItem('pager_backup_time');localStorage.removeItem('pager_archives');localStorage.removeItem('pager_novels');
+        this.s={theme:'black',bgImage:'',bubbleShape:'round',bubbleSize:14,myBubbleColor:'#003300',otherBubbleColor:'#1a2a1a',myTextColor:'#00ff41',otherTextColor:'#00ff41',typewriter:false,twSpeed:50,skin:'default',msgAnim:'default',fullscreen:false};
+        this.myChars=[{id:'default_me',name:'我',note:''}];
+        this.otherChars=[{id:'default_other',name:'对方',note:''}];
+        this.currentCharId='default_me';
+        this.sender='me';
         this.applyS();this.allLoaded=false;this.undoStack=[];this.updateUndoUI();await this.render();showToast('已清除');
       },true);
     });
@@ -1994,7 +2937,10 @@ const el=this.createEl(msg);c.appendChild(el);
     // 多选操作栏
     document.getElementById('multiCancelBtn').addEventListener('click',()=>this.exitMulti());
     document.getElementById('multiSelectAll').addEventListener('click',()=>{
-      document.querySelectorAll('#chatMessages .message-wrapper').forEach(w=>{this.selectedIds.add(parseInt(w.dataset.id));w.classList.add('selected')});
+      document.querySelectorAll('#chatMessages .message-wrapper').forEach(w=>{
+        const id=parseInt(w.dataset.id);
+        if(!isNaN(id)){this.selectedIds.add(id);w.classList.add('selected')}
+      });
       this.updateMultiInfo();
     });
     document.getElementById('multiDeleteBtn').addEventListener('click',()=>{
@@ -2002,11 +2948,31 @@ const el=this.createEl(msg);c.appendChild(el);
       showConfirm(`删除选中的 ${this.selectedIds.size} 条消息？`,async()=>{
         const allMsgs=await DB.getAll();
         const toDelete=allMsgs.filter(m=>this.selectedIds.has(m.id));
-        this.pushUndo({type:'deleteMany',msgs:toDelete.map(m=>({sender:m.sender,text:m.text,timestamp:m.timestamp}))});
+        this.pushUndo({type:'deleteMany',msgs:toDelete.map(m=>({sender:m.sender,text:m.text,timestamp:m.timestamp,charId:m.charId||null}))});
         await DB.delMany(Array.from(this.selectedIds));
         this.exitMulti();this.allLoaded=false;await this.render();DB.autoBackup();showToast('已删除');
       },true);
     });
+
+    // 全屏模式
+    document.getElementById('fullscreenSwitch').addEventListener('click',()=>{
+      if(this.isInFullscreen()){
+        this.exitFullscreen();
+        this.saveS('fullscreen',false);
+        document.getElementById('fullscreenSwitch').classList.remove('active');
+      }else{
+        this.saveS('fullscreen',true);
+        document.getElementById('fullscreenSwitch').classList.add('active');
+        this.tryEnterFullscreen();
+      }
+    });
+    document.addEventListener('fullscreenchange',()=>this.updateFullscreenSwitch());
+    document.addEventListener('webkitfullscreenchange',()=>this.updateFullscreenSwitch());
+    document.addEventListener('mozfullscreenchange',()=>this.updateFullscreenSwitch());
+    document.addEventListener('MSFullscreenChange',()=>this.updateFullscreenSwitch());
+
+    // 插入模式关闭
+    document.getElementById('insertIndicatorClose').addEventListener('click',()=>this.exitInsertMode());
 
     // 搜索
     document.getElementById('searchBtn').addEventListener('click',()=>{
@@ -2032,9 +2998,10 @@ const el=this.createEl(msg);c.appendChild(el);
     document.getElementById('searchNext').addEventListener('click',()=>this.navSearch(1));
   }
 };
+
 // ========== 欢迎弹窗模块 ==========
 const Welcome={
-  VERSION:'2.0.0',
+  VERSION:'2.1.0',
   STORAGE_KEY:'pager_welcome_version',
 
   shouldShow(){
@@ -2052,264 +3019,364 @@ const Welcome={
     },{once:true});
   }
 };
-// ========== 文字数据板模块 ==========
-const Notebook={
-  books:[],
-  currentBookId:null,
-  saveTimer:null,
+// ========== 存档管理模块 ==========
+const ArchiveManager={
+  STORAGE_KEY:'pager_archives',
+  NOVEL_KEY:'pager_novels',
 
-  async init(){
-    this.books=await DB.getAllBooks();
-    this.renderBookList();
-    this.bindEvents();
+  getArchives(){
+    try{const d=localStorage.getItem(this.STORAGE_KEY);return d?JSON.parse(d):[];}catch(e){return[]}
+  },
+  saveArchives(list){
+    try{localStorage.setItem(this.STORAGE_KEY,JSON.stringify(list))}catch(e){showToast('存档保存失败，存储空间可能不足')}
+  },
+  getNovels(){
+    try{const d=localStorage.getItem(this.NOVEL_KEY);return d?JSON.parse(d):[];}catch(e){return[]}
+  },
+  saveNovels(list){
+    try{localStorage.setItem(this.NOVEL_KEY,JSON.stringify(list))}catch(e){showToast('小说保存失败，存储空间可能不足')}
   },
 
-  renderBookList(){
-    const list=document.getElementById('bookList');
-    list.innerHTML='';
-    this.books.forEach(book=>{
-      const item=document.createElement('div');
-      item.className='notebook-book-item'+(book.id===this.currentBookId?' active':'');
-      item.dataset.id=book.id;
-      item.innerHTML=`
-        <span class="notebook-book-name">${this.escapeHtml(book.title||'未命名')}</span>
-        <div class="notebook-book-actions">
-          <button class="notebook-book-action" data-action="rename"><i class="bi bi-pencil"></i></button>
-          <button class="notebook-book-action danger" data-action="delete"><i class="bi bi-trash"></i></button>
-        </div>
-      `;
-      item.addEventListener('click',e=>{
-        if(e.target.closest('.notebook-book-action'))return;
-        this.selectBook(book.id);
-      });
-      item.querySelector('[data-action="rename"]').addEventListener('click',e=>{
-        e.stopPropagation();
-        this.renameBook(book.id);
-      });
-      item.querySelector('[data-action="delete"]').addEventListener('click',e=>{
-        e.stopPropagation();
-        this.deleteBook(book.id);
-      });
-      list.appendChild(item);
-    });
-    this.updateEmptyState();
-  },
-
-  escapeHtml(str){
-    const div=document.createElement('div');
-    div.textContent=str;
-    return div.innerHTML;
-  },
-
-  updateEmptyState(){
-    const empty=document.getElementById('notebookEmpty');
-    const content=document.getElementById('notebookContent');
-    if(this.books.length===0||this.currentBookId===null){
-      empty.style.display='flex';
-      content.style.display='none';
-    }else{
-      empty.style.display='none';
-      content.style.display='flex';content.style.flex='1';
-    }
-  },
-
-  async selectBook(id){
-    // 保存当前书本
-    if(this.currentBookId!==null){
-      await this.saveCurrentBook();
-    }
-    this.currentBookId=id;
-    const book=this.books.find(b=>b.id===id);
-    if(!book)return;
-
-    document.getElementById('bookTitleInput').value=book.title||'';
-    document.getElementById('bookTextarea').value=book.content||'';
-    this.updateCharCount();
-    this.renderBookmarks(book.bookmarks||[]);
-    this.renderBookList();
-    this.updateEmptyState();
-  },
-
-  renderBookmarks(bookmarks){
-    const container=document.getElementById('bookmarksContainer');
-    container.innerHTML='';
-    bookmarks.forEach((bm,idx)=>{
-      const item=document.createElement('div');
-      item.className='bookmark-item';
-      item.dataset.pos=bm.position;
-      item.innerHTML=`
-        <span class="bookmark-name">${this.escapeHtml(bm.name)}</span>
-        <span class="bookmark-del" data-idx="${idx}"><i class="bi bi-x-circle"></i></span>
-      `;
-      item.addEventListener('click',e=>{
-        if(e.target.classList.contains('bookmark-del')){
-          this.deleteBookmark(idx);
-          return;
-        }
-        this.jumpToBookmark(bm.position);
-      });
-      container.appendChild(item);
-    });
-    const addBtn=document.createElement('button');
-    addBtn.className='add-bookmark-btn';
-    addBtn.id='addBookmarkBtn';
-    addBtn.innerHTML='<i class="bi bi-plus"></i>';
-    addBtn.addEventListener('click',()=>this.showAddBookmarkDialog());
-    container.appendChild(addBtn);
-  },
-
-  jumpToBookmark(pos){
-    const textarea=document.getElementById('bookTextarea');
-    textarea.focus();
-    textarea.setSelectionRange(pos,pos);
-    // 滚动到位置
-    const lineHeight=parseInt(getComputedStyle(textarea).lineHeight)||20;
-    const text=textarea.value.substring(0,pos);
-    const lines=text.split('\n').length;
-    textarea.scrollTop=(lines-3)*lineHeight;
-    // 高亮效果
-    document.querySelectorAll('.bookmark-item').forEach(item=>{
-      item.classList.toggle('active',parseInt(item.dataset.pos)===pos);
-    });
-    setTimeout(()=>{
-      document.querySelectorAll('.bookmark-item').forEach(item=>item.classList.remove('active'));
-    },1500);
-  },
-
-  showAddBookmarkDialog(){
-    const dialog=document.getElementById('bookmarkDialog');
-    const input=document.getElementById('bookmarkNameInput');
-    document.getElementById('bookmarkDialogTitle').textContent='添加书签';
-    input.value='';
-    dialog.classList.add('show');
-    setTimeout(()=>input.focus(),100);
-  },
-
-  async addBookmark(name){
-    const book=this.books.find(b=>b.id===this.currentBookId);
-    if(!book)return;
-    const textarea=document.getElementById('bookTextarea');
-    const position=textarea.selectionStart;
-    if(!book.bookmarks)book.bookmarks=[];
-    book.bookmarks.push({name,position});
-    await DB.updateBook(book);
-    this.renderBookmarks(book.bookmarks);
-    showToast('书签已添加');
-  },
-
-  async deleteBookmark(idx){
-    const book=this.books.find(b=>b.id===this.currentBookId);
-    if(!book||!book.bookmarks)return;
-    book.bookmarks.splice(idx,1);
-    await DB.updateBook(book);
-    this.renderBookmarks(book.bookmarks);
-    showToast('书签已删除');
-  },
-
-  async addNewBook(){
-    const book={
-      title:'新书本 '+(this.books.length+1),
-      content:'',
-      bookmarks:[],
-      createTime:Date.now(),
-      updateTime:Date.now()
+  async saveCurrentAsArchive(name){
+    if(!name){showToast('请输入存档名称');return false}
+    const allMsgs=await DB.getAll();
+    if(allMsgs.length===0){showToast('当前没有对话记录');return false}
+    allMsgs.sort((a,b)=>a.timestamp-b.timestamp);
+    const archive={
+      id:generateId(),
+      name:name,
+      messages:allMsgs.map(m=>({sender:m.sender,text:m.text,timestamp:m.timestamp,charId:m.charId||null})),
+      characters:{myChars:JSON.parse(JSON.stringify(App.myChars)),otherChars:JSON.parse(JSON.stringify(App.otherChars))},
+      saveTime:Date.now(),
+      msgCount:allMsgs.length
     };
-    const id=await DB.addBook(book);
-    book.id=id;
-    this.books.push(book);
-    this.selectBook(id);
-    showToast('已创建新书本');
+    const list=this.getArchives();
+    list.unshift(archive);
+    this.saveArchives(list);
+    showToast('存档已保存（'+allMsgs.length+'条消息）');
+    return true;
   },
 
-  renameBook(id){
-    const book=this.books.find(b=>b.id===id);
-    if(!book)return;
-    const dialog=document.getElementById('bookmarkDialog');
-    const input=document.getElementById('bookmarkNameInput');
-    document.getElementById('bookmarkDialogTitle').textContent='重命名书本';
-    input.value=book.title||'';
-    dialog.classList.add('show');
-    dialog.dataset.mode='rename';
-    dialog.dataset.bookId=id;
-    setTimeout(()=>{input.focus();input.select()},100);
-  },
-
-  async doRename(id,newName){
-    const book=this.books.find(b=>b.id===id);
-    if(!book)return;
-    book.title=newName;
-    book.updateTime=Date.now();
-    await DB.updateBook(book);
-    if(this.currentBookId===id){
-      document.getElementById('bookTitleInput').value=newName;
-    }
-    this.renderBookList();
-    showToast('已重命名');
-  },
-
-  deleteBook(id){
-    showConfirm('确定删除这本书？内容将无法恢复！',async()=>{
-      await DB.deleteBook(id);
-      this.books=this.books.filter(b=>b.id!==id);
-      if(this.currentBookId===id){
-        this.currentBookId=this.books.length>0?this.books[0].id:null;
-        if(this.currentBookId){
-          this.selectBook(this.currentBookId);
+  async loadArchive(id){
+    const list=this.getArchives();
+    const archive=list.find(a=>a.id===id);
+    if(!archive){showToast('存档不存在');return}
+    showConfirm('加载存档「'+archive.name+'」？\n当前对话记录将被覆盖！',async()=>{
+      try{
+        await DB.clearMsg();
+        const tx=DB.db.transaction('messages','readwrite');
+        const s=tx.objectStore('messages');
+        archive.messages.forEach(m=>{
+          const msg={sender:m.sender,text:m.text,timestamp:m.timestamp};
+          if(m.charId)msg.charId=m.charId;
+          s.add(msg);
+        });
+        await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=rej});
+        if(archive.characters){
+          App.myChars=archive.characters.myChars||[{id:'default_me',name:'我',note:''}];
+          App.otherChars=archive.characters.otherChars||[{id:'default_other',name:'对方',note:''}];
+          if(App.myChars.length===0)App.myChars=[{id:'default_me',name:'我',note:''}];
+          if(App.otherChars.length===0)App.otherChars=[{id:'default_other',name:'对方',note:''}];
+          App.currentCharId=App.myChars[0].id;
+          App.sender='me';
+          await App.saveChars();
         }
+        App.undoStack=[];
+        App.updateUndoUI();
+        App.allLoaded=false;
+        await App.render();
+        App.updateSenderButtons();
+        DB.autoBackup();
+        showToast('存档已加载');
+      }catch(e){
+        console.error('loadArchive error:',e);
+        showToast('加载失败');
       }
-      this.renderBookList();
-      this.updateEmptyState();
-      showToast('书本已删除');
     },true);
   },
 
-  async saveCurrentBook(){
-    if(this.currentBookId===null)return;
-    const book=this.books.find(b=>b.id===this.currentBookId);
-    if(!book)return;
-    book.title=document.getElementById('bookTitleInput').value.trim()||'未命名';
-    book.content=document.getElementById('bookTextarea').value;
-    book.updateTime=Date.now();
-    await DB.updateBook(book);
-    document.getElementById('saveStatus').textContent='已保存';
-    this.renderBookList();
+  deleteArchive(id){
+    showConfirm('删除此存档？不可恢复！',()=>{
+      const list=this.getArchives();
+      const newList=list.filter(a=>a.id!==id);
+      this.saveArchives(newList);
+      this.renderArchiveList();
+      showToast('存档已删除');
+    },true);
   },
 
-  scheduleSave(){
-    document.getElementById('saveStatus').textContent='保存中...';
-    clearTimeout(this.saveTimer);
-    this.saveTimer=setTimeout(()=>this.saveCurrentBook(),1000);
+  renameArchive(id){
+    const list=this.getArchives();
+    const archive=list.find(a=>a.id===id);
+    if(!archive)return;
+    this._showNameDialog('重命名存档',archive.name,(newName)=>{
+      archive.name=newName;
+      this.saveArchives(list);
+      this.renderArchiveList();
+      showToast('已重命名');
+    });
   },
 
-  updateCharCount(){
-    const text=document.getElementById('bookTextarea').value;
-    document.getElementById('charCount').textContent='字数: '+text.length;
+  exportArchiveTxt(id){
+    const list=this.getArchives();
+    const archive=list.find(a=>a.id===id);
+    if(!archive){showToast('存档不存在');return}
+    const txt=this._buildTxt(archive.name,archive.messages,archive.characters);
+    this._downloadTxt(txt,archive.name+'_'+new Date().toISOString().slice(0,10)+'.txt');
   },
 
-  async exportCurrentBook(){
-    const book=this.books.find(b=>b.id===this.currentBookId);
-    if(!book){showToast('请先选择书本');return}
-    await this.saveCurrentBook();
+  convertToNovel(id){
+    const list=this.getArchives();
+    const archive=list.find(a=>a.id===id);
+    if(!archive){showToast('存档不存在');return}
+    showConfirm('将存档「'+archive.name+'」转为对话小说？',()=>{
+      const novel={
+        id:generateId(),
+        name:archive.name,
+        cover:'',
+        messages:JSON.parse(JSON.stringify(archive.messages)),
+        characters:JSON.parse(JSON.stringify(archive.characters)),
+        createTime:Date.now(),
+        msgCount:archive.messages.length,
+        readProgress:0,
+        readerSettings:{autoPlay:false,autoSpeed:3,saveProgress:true,bgImage:''}
+      };
+      const novels=this.getNovels();
+      novels.unshift(novel);
+      this.saveNovels(novels);
+      this.renderNovelList();
+      showToast('小说已生成');
+      // 切换到小说tab
+      document.querySelectorAll('.archive-tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.archive-tab-page').forEach(p=>p.classList.remove('active'));
+      document.querySelector('[data-atab="novels"]').classList.add('active');
+      document.getElementById('atabNovels').classList.add('active');
+    });
+  },
 
+  deleteNovel(id){
+    showConfirm('删除此小说？不可恢复！',()=>{
+      const novels=this.getNovels();
+      const newList=novels.filter(n=>n.id!==id);
+      this.saveNovels(newList);
+      this.renderNovelList();
+      showToast('小说已删除');
+    },true);
+  },
+
+  renameNovel(id){
+    const novels=this.getNovels();
+    const novel=novels.find(n=>n.id===id);
+    if(!novel)return;
+    this._showNameDialog('编辑小说名',novel.name,(newName)=>{
+      novel.name=newName;
+      this.saveNovels(novels);
+      this.renderNovelList();
+      showToast('已重命名');
+    });
+  },
+
+  exportNovelTxt(id){
+    const novels=this.getNovels();
+    const novel=novels.find(n=>n.id===id);
+    if(!novel){showToast('小说不存在');return}
+    const txt=this._buildNovelTxt(novel);
+    this._downloadTxt(txt,(novel.name||'小说')+'_'+new Date().toISOString().slice(0,10)+'.txt');
+  },
+
+  setCover(id){
+    const input=document.getElementById('novelCoverFileInput');
+    input.dataset.novelId=id;
+    input.click();
+  },
+
+  async handleCoverUpload(file,novelId){
+    if(!file)return;
+    if(file.size>3*1024*1024){showToast('封面图片不能超过3MB');return}
+    try{
+      const dataUrl=await new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.onerror=rej;r.readAsDataURL(file)});
+      const compressed=await App.compress(dataUrl,300,.6);
+      const novels=this.getNovels();
+      const novel=novels.find(n=>n.id===novelId);
+      if(!novel){showToast('小说不存在');return}
+      novel.cover=compressed;
+      this.saveNovels(novels);
+      this.renderNovelList();
+      showToast('封面已设置');
+    }catch(e){
+      console.error('cover upload error:',e);
+      showToast('图片处理失败');
+    }
+  },
+
+  // ===== 渲染 =====
+  renderArchiveList(){
+    const container=document.getElementById('archiveList');
+    const list=this.getArchives();
+    container.innerHTML='';
+    if(list.length===0){
+      container.innerHTML='<div class="archive-empty"><div class="archive-empty-icon"><i class="bi bi-inbox"></i></div><div>暂无存档，请输入名称后点击保存</div></div>';
+      return;
+    }
+    list.forEach(a=>{
+      const card=document.createElement('div');
+      card.className='archive-card';
+      const timeStr=new Date(a.saveTime).toLocaleString();
+      card.innerHTML=`
+        <div class="archive-card-header">
+          <div class="archive-card-info">
+            <div class="archive-card-name">${this._escHtml(a.name)}</div>
+            <div class="archive-card-meta">
+              <span><i class="bi bi-chat-dots"></i> ${a.msgCount||a.messages.length}条</span>
+              <span><i class="bi bi-clock"></i> ${timeStr}</span>
+            </div>
+          </div>
+          <div class="archive-card-actions">
+            <button class="archive-card-btn primary" data-action="load" title="加载"><i class="bi bi-box-arrow-in-down"></i></button>
+            <button class="archive-card-btn" data-action="novel" title="转为小说"><i class="bi bi-book"></i></button>
+            <button class="archive-card-btn" data-action="export" title="导出TXT"><i class="bi bi-file-text"></i></button>
+            <button class="archive-card-btn" data-action="rename" title="重命名"><i class="bi bi-pencil"></i></button>
+            <button class="archive-card-btn danger" data-action="delete" title="删除"><i class="bi bi-trash"></i></button>
+          </div>
+        </div>
+      `;
+      card.querySelector('[data-action="load"]').addEventListener('click',()=>this.loadArchive(a.id));
+      card.querySelector('[data-action="novel"]').addEventListener('click',()=>this.convertToNovel(a.id));
+      card.querySelector('[data-action="export"]').addEventListener('click',()=>this.exportArchiveTxt(a.id));
+      card.querySelector('[data-action="rename"]').addEventListener('click',()=>this.renameArchive(a.id));
+      card.querySelector('[data-action="delete"]').addEventListener('click',()=>this.deleteArchive(a.id));
+      container.appendChild(card);
+    });
+  },
+
+  renderNovelList(){
+    const container=document.getElementById('novelList');
+    const novels=this.getNovels();
+    container.innerHTML='';
+    if(novels.length===0){
+      container.innerHTML='<div class="archive-empty"><div class="archive-empty-icon"><i class="bi bi-book"></i></div><div>暂无小说，可从存档转换生成</div></div>';
+      return;
+    }
+    novels.forEach(n=>{
+      const card=document.createElement('div');
+      card.className='novel-card';
+      const timeStr=new Date(n.createTime).toLocaleString();
+      const coverHtml=n.cover
+        ?`<img src="${n.cover}" alt="封面">`
+        :`<i class="bi bi-book"></i>`;
+      card.innerHTML=`
+        <div class="novel-card-top">
+          <div class="novel-cover" data-novel-id="${n.id}">
+            ${coverHtml}
+            <div class="novel-cover-edit">更换</div>
+          </div>
+          <div class="novel-card-info">
+            <div class="novel-card-name-row">
+              <span class="novel-card-name">${this._escHtml(n.name)}</span>
+              <button class="novel-card-name-edit" data-action="rename"><i class="bi bi-pencil"></i></button>
+            </div>
+            <div class="novel-card-meta">
+              <div><i class="bi bi-chat-dots"></i> ${n.msgCount||n.messages.length}条消息</div>
+              <div><i class="bi bi-clock"></i> ${timeStr}</div>
+              ${n.readProgress>0?`<div><i class="bi bi-bookmark"></i> 已读到第${n.readProgress}条</div>`:''}
+            </div>
+          </div>
+        </div>
+        <div class="novel-card-bottom">
+          <button class="archive-card-btn primary" data-action="read"><i class="bi bi-play-fill"></i> 阅读</button>
+          <button class="archive-card-btn" data-action="export"><i class="bi bi-file-text"></i> 导出</button>
+          <button class="archive-card-btn danger" data-action="delete"><i class="bi bi-trash"></i> 删除</button>
+        </div>
+      `;
+      card.querySelector('.novel-cover').addEventListener('click',()=>this.setCover(n.id));
+      card.querySelector('[data-action="rename"]').addEventListener('click',()=>this.renameNovel(n.id));
+      card.querySelector('[data-action="read"]').addEventListener('click',()=>NovelReader.open(n.id));
+      card.querySelector('[data-action="export"]').addEventListener('click',()=>this.exportNovelTxt(n.id));
+      card.querySelector('[data-action="delete"]').addEventListener('click',()=>this.deleteNovel(n.id));
+      container.appendChild(card);
+    });
+  },
+
+  // ===== 工具方法 =====
+  _escHtml(str){
+    if(!str)return '';
+    const div=document.createElement('div');div.textContent=str;return div.innerHTML;
+  },
+
+  _getCharName(charId,characters){
+    if(!charId||!characters)return '未知';
+    const mc=(characters.myChars||[]).find(c=>c.id===charId);
+    if(mc)return mc.name||'未命名';
+    const oc=(characters.otherChars||[]).find(c=>c.id===charId);
+    if(oc)return oc.name||'未命名';
+    return charId;
+  },
+
+  _getCharSide(charId,characters){
+    if(!charId||!characters)return 'me';
+    if((characters.myChars||[]).find(c=>c.id===charId))return 'me';
+    if((characters.otherChars||[]).find(c=>c.id===charId))return 'other';
+    return 'me';
+  },
+
+  _buildTxt(title,messages,characters){
     let txt='═══════════════════════════════\n';
-    txt+='  '+book.title+'\n';
+    txt+='  '+title+'\n';
     txt+='  导出时间: '+new Date().toLocaleString()+'\n';
     txt+='═══════════════════════════════\n\n';
-    txt+=book.content||'（空白）';
-    txt+='\n\n═══════════════════════════════\n';
-    txt+='  字数: '+(book.content||'').length+'\n';
-    if(book.bookmarks&&book.bookmarks.length>0){
-      txt+='  书签: '+book.bookmarks.map(b=>b.name).join(', ')+'\n';
-    }
+    let lastDate='';
+    messages.forEach(m=>{
+      const d=new Date(m.timestamp);
+      const dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      if(dateStr!==lastDate){txt+='\n──── '+dateStr+' ────\n\n';lastDate=dateStr}
+      if(m.sender==='system'){txt+='  「'+m.text+'」\n\n'}
+      else{
+        let name='未知';
+        if(m.charId&&characters){name=this._getCharName(m.charId,characters)}
+        else{name=m.sender==='me'?'我':'对方'}
+        txt+=name+'：'+m.text+'\n\n';
+      }
+    });
     txt+='═══════════════════════════════\n';
+    txt+='  共 '+messages.length+' 条消息\n';
+    txt+='═══════════════════════════════\n';
+    return txt;
+  },
 
+  _buildNovelTxt(novel){
+    let txt='';
+    txt+='┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n';
+    txt+='┃  《'+novel.name+'》\n';
+    txt+='┃  生成时间: '+new Date().toLocaleString()+'\n';
+    txt+='┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\n\n';
+    txt+='━━━━━━ 正文 ━━━━━━\n\n';
+    let lastDate='';
+    (novel.messages||[]).forEach(m=>{
+      const d=new Date(m.timestamp);
+      const dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      if(dateStr!==lastDate){txt+='\n【'+dateStr+'】\n\n';lastDate=dateStr}
+      if(m.sender==='system'){txt+='  ——'+m.text+'——\n\n'}
+      else{
+        let name='未知';
+        if(m.charId&&novel.characters){name=this._getCharName(m.charId,novel.characters)}
+        else{name=m.sender==='me'?'我':'对方'}
+        txt+='  '+name+'：「'+m.text+'」\n\n';
+      }
+    });
+    txt+='\n━━━━━━ 全文完 ━━━━━━\n';
+    txt+='共 '+(novel.messages||[]).length+' 条对话\n';
+    return txt;
+  },
+
+  async _downloadTxt(txt,fname){
     const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
-    const fname=(book.title||'笔记')+'_'+new Date().toISOString().slice(0,10)+'.txt';
-
-    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([blob],fname)]})){
+    if(navigator.share&&navigator.canShare){
       try{
-        await navigator.share({files:[new File([blob],fname,{type:'text/plain'})],title:fname});
-        showToast('已分享');return;
+        const file=new File([blob],fname,{type:'text/plain'});
+        if(navigator.canShare({files:[file]})){
+          await navigator.share({files:[file],title:fname});
+          showToast('已分享');return;
+        }
       }catch(e){if(e.name==='AbortError')return}
     }
     try{
@@ -2325,49 +3392,462 @@ const Notebook={
     }
   },
 
+  _showNameDialog(title,currentName,onOk){
+    const dialog=document.getElementById('novelNameDialog');
+    const input=document.getElementById('novelNameDialogInput');
+    const titleEl=document.getElementById('novelNameDialogTitle');
+    titleEl.textContent=title;
+    input.value=currentName||'';
+    dialog.classList.add('show');
+    setTimeout(()=>{input.focus();input.select()},100);
+
+    const cancelBtn=document.getElementById('novelNameCancel');
+    const okBtn=document.getElementById('novelNameOk');
+
+    const clean=()=>{
+      dialog.classList.remove('show');
+      cancelBtn.removeEventListener('click',onCancel);
+      okBtn.removeEventListener('click',onConfirm);
+    };
+    const onCancel=()=>clean();
+    const onConfirm=()=>{
+      const val=input.value.trim();
+      if(!val){showToast('名称不能为空');return}
+      clean();
+      onOk(val);
+    };
+    cancelBtn.addEventListener('click',onCancel);
+    okBtn.addEventListener('click',onConfirm);
+  },
+
+  // ===== 事件绑定 =====
   bindEvents(){
     // 打开面板
     document.getElementById('notebookBtn').addEventListener('click',()=>{
-      document.getElementById('notebookPanel').classList.add('show');
+      this.renderArchiveList();
+      this.renderNovelList();
+      document.getElementById('archivePanel').classList.add('show');
     });
     // 关闭面板
-    document.getElementById('notebookClose').addEventListener('click',async()=>{
-      await this.saveCurrentBook();
-      document.getElementById('notebookPanel').classList.remove('show');
+    document.getElementById('archiveClose').addEventListener('click',()=>{
+      document.getElementById('archivePanel').classList.remove('show');
     });
-    // 添加书本
-    document.getElementById('addBookBtn').addEventListener('click',()=>this.addNewBook());
-    // 标题输入
-    document.getElementById('bookTitleInput').addEventListener('input',()=>this.scheduleSave());
-    // 内容输入
-    document.getElementById('bookTextarea').addEventListener('input',()=>{
-      this.updateCharCount();
-      this.scheduleSave();
+    // Tab切换
+    document.querySelectorAll('.archive-tab').forEach(tab=>{
+      tab.addEventListener('click',()=>{
+        document.querySelectorAll('.archive-tab').forEach(t=>t.classList.remove('active'));
+        tab.classList.add('active');
+        document.querySelectorAll('.archive-tab-page').forEach(p=>p.classList.remove('active'));
+        const targetId=tab.dataset.atab==='saves'?'atabSaves':'atabNovels';
+        document.getElementById(targetId).classList.add('active');
+      });
     });
-    // 导出按钮
-    document.getElementById('exportBookBtn').addEventListener('click',()=>this.exportCurrentBook());
-    // 书签弹窗
-    document.getElementById('bookmarkCancel').addEventListener('click',()=>{
-      document.getElementById('bookmarkDialog').classList.remove('show');
-      delete document.getElementById('bookmarkDialog').dataset.mode;
-      delete document.getElementById('bookmarkDialog').dataset.bookId;
-    });
-    document.getElementById('bookmarkOk').addEventListener('click',()=>{
-      const dialog=document.getElementById('bookmarkDialog');
-      const name=document.getElementById('bookmarkNameInput').value.trim();
-      if(!name){showToast('请输入名称');return}
-      if(dialog.dataset.mode==='rename'){
-        this.doRename(parseInt(dialog.dataset.bookId),name);
-      }else{
-        this.addBookmark(name);
+    // 保存存档
+    document.getElementById('archiveSaveBtn').addEventListener('click',async()=>{
+      const input=document.getElementById('archiveSaveNameInput');
+      const name=input.value.trim();
+      const success=await this.saveCurrentAsArchive(name);
+      if(success){
+        input.value='';
+        this.renderArchiveList();
       }
-      dialog.classList.remove('show');
-      delete dialog.dataset.mode;
-      delete dialog.dataset.bookId;
     });
+    // 封面上传
+    document.getElementById('novelCoverFileInput').addEventListener('change',e=>{
+      const file=e.target.files[0];
+      const novelId=e.target.dataset.novelId;
+      if(file&&novelId){
+        this.handleCoverUpload(file,novelId);
+      }
+      e.target.value='';
+      delete e.target.dataset.novelId;
+    });
+  },
+
+  init(){
+    this.bindEvents();
+    this.renderArchiveList();
+    this.renderNovelList();
+  }
+};
+
+// ========== 小说阅读器模块 ==========
+const NovelReader={
+  currentNovel:null,
+  currentIndex:0,
+  autoTimer:null,
+  settings:{autoPlay:false,autoSpeed:3,saveProgress:true,bgImage:''},
+
+  open(novelId){
+    const novels=ArchiveManager.getNovels();
+    const novel=novels.find(n=>n.id===novelId);
+    if(!novel){showToast('小说不存在');return}
+    if(!novel.messages||novel.messages.length===0){showToast('小说内容为空');return}
+
+    this.currentNovel=novel;
+    this.settings=novel.readerSettings||{autoPlay:false,autoSpeed:3,saveProgress:true,bgImage:''};
+    this.currentIndex=0;
+
+    // 恢复阅读进度
+    if(this.settings.saveProgress&&novel.readProgress>0){
+      this.currentIndex=Math.min(novel.readProgress,novel.messages.length)-1;
+      if(this.currentIndex<0)this.currentIndex=0;
+    }
+
+    document.getElementById('novelReaderTitle').textContent=novel.name||'未命名小说';
+    this.applyReaderSettings();
+    this.renderMessages();
+    this.updateProgress();
+    document.getElementById('novelReader').classList.add('show');
+  },
+
+  close(){
+    this.stopAuto();
+    this.saveProgress();
+    this.currentNovel=null;
+    this.currentIndex=0;
+    document.getElementById('novelReader').classList.remove('show');
+    document.getElementById('novelSettings').classList.remove('show');
+    // 刷新小说列表以更新进度显示
+    ArchiveManager.renderNovelList();
+  },
+
+  saveProgress(){
+    if(!this.currentNovel)return;
+    if(!this.settings.saveProgress)return;
+    const novels=ArchiveManager.getNovels();
+    const novel=novels.find(n=>n.id===this.currentNovel.id);
+    if(!novel)return;
+    novel.readProgress=this.currentIndex+1;
+    novel.readerSettings=this.settings;
+    ArchiveManager.saveNovels(novels);
+  },
+
+  saveSettings(){
+    if(!this.currentNovel)return;
+    const novels=ArchiveManager.getNovels();
+    const novel=novels.find(n=>n.id===this.currentNovel.id);
+    if(!novel)return;
+    novel.readerSettings=this.settings;
+    ArchiveManager.saveNovels(novels);
+  },
+
+  renderMessages(){
+    const container=document.getElementById('novelReaderMessages');
+    container.innerHTML='';
+    if(!this.currentNovel)return;
+
+    const messages=this.currentNovel.messages;
+    const characters=this.currentNovel.characters;
+    const endIdx=this.currentIndex+1;
+    let lastDate='';
+
+    for(let i=0;i<endIdx&&i<messages.length;i++){
+      const m=messages[i];
+      const d=new Date(m.timestamp);
+      const dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      if(dateStr!==lastDate){
+        lastDate=dateStr;
+        const div=document.createElement('div');
+        div.className='date-divider';
+        div.innerHTML='<span>'+dateStr+'</span>';
+        container.appendChild(div);
+      }
+      container.appendChild(this._createMsgEl(m,characters,i===endIdx-1));
+    }
+    this._applyReaderBubbleStyles();
+    this._scrollReaderBottom();
+  },
+
+  _createMsgEl(msg,characters,isLast){
+    let side='center';
+    if(msg.sender!=='system'){
+      if(msg.charId){
+        side=ArchiveManager._getCharSide(msg.charId,characters)==='me'?'right':'left';
+      }else{
+        side=msg.sender==='me'?'right':'left';
+      }
+    }
+
+    const w=document.createElement('div');
+    w.className='message-wrapper '+side;
+    if(isLast)w.dataset.anim=App.s.msgAnim||'default';
+
+    const sender=document.createElement('div');
+    sender.className='message-sender';
+    if(msg.sender==='system'){
+      sender.textContent='';
+    }else if(msg.charId&&characters){
+      sender.textContent=ArchiveManager._getCharName(msg.charId,characters);
+    }else{
+      sender.textContent=msg.sender==='me'?'我':'对方';
+    }
+
+    const bubble=document.createElement('div');
+    bubble.className='message-bubble';
+    bubble.textContent=msg.text;
+    bubble.style.fontSize=App.s.bubbleSize+'px';
+
+    const time=document.createElement('div');
+    time.className='message-time';
+    if(msg.sender==='system'){
+      time.style.display='none';
+    }else{
+      time.textContent=App.fmtTime(msg.timestamp);
+    }
+
+    w.appendChild(sender);
+    w.appendChild(bubble);
+    w.appendChild(time);
+    return w;
+  },
+
+  _applyReaderBubbleStyles(){
+    const s=App.s;
+    const sh=s.bubbleShape;
+    const r=sh==='square'?'4px':sh==='pill'?'20px':'12px';
+    const c=sh==='pill'?'6px':'4px';
+
+    document.querySelectorAll('#novelReaderMessages .message-wrapper.right .message-bubble').forEach(b=>{
+      b.style.background=s.myBubbleColor;
+      b.style.color=s.myTextColor||'#00ff41';
+      b.style.borderRadius=r;
+      b.style.borderBottomRightRadius=c;
+    });
+    document.querySelectorAll('#novelReaderMessages .message-wrapper.left .message-bubble').forEach(b=>{
+      b.style.background=s.otherBubbleColor;
+      b.style.color=s.otherTextColor||'#00ff41';
+      b.style.borderRadius=r;
+      b.style.borderBottomLeftRadius=c;
+    });
+    document.querySelectorAll('#novelReaderMessages .message-wrapper.center .message-bubble').forEach(b=>{
+      b.style.background='transparent';
+      b.style.color='';
+    });
+  },
+
+  _scrollReaderBottom(){
+    const chat=document.getElementById('novelReaderChat');
+    requestAnimationFrame(()=>{chat.scrollTop=chat.scrollHeight});
+  },
+
+  updateProgress(){
+    if(!this.currentNovel)return;
+    const total=this.currentNovel.messages.length;
+    const current=this.currentIndex+1;
+    document.getElementById('novelReaderProgress').textContent='第 '+current+' / '+total+' 条';
+
+    // 更新按钮状态
+    document.getElementById('novelNavFirst').disabled=(this.currentIndex<=0);
+    document.getElementById('novelNavPrev').disabled=(this.currentIndex<=0);
+    document.getElementById('novelNavNext').disabled=(this.currentIndex>=total-1);
+    document.getElementById('novelNavLast').disabled=(this.currentIndex>=total-1);
+  },
+
+  goFirst(){
+    if(!this.currentNovel)return;
+    this.currentIndex=0;
+    this.renderMessages();
+    this.updateProgress();
+    this.saveProgress();
+  },
+
+  goPrev(){
+    if(!this.currentNovel||this.currentIndex<=0)return;
+    this.currentIndex--;
+    this.renderMessages();
+    this.updateProgress();
+    this.saveProgress();
+  },
+
+  goNext(){
+    if(!this.currentNovel)return;
+    if(this.currentIndex>=this.currentNovel.messages.length-1)return;
+    this.currentIndex++;
+    this.renderMessages();
+    this.updateProgress();
+    this.saveProgress();
+  },
+
+  goLast(){
+    if(!this.currentNovel)return;
+    this.currentIndex=this.currentNovel.messages.length-1;
+    this.renderMessages();
+    this.updateProgress();
+    this.saveProgress();
+  },
+
+  // ===== 自动前进 =====
+  startAuto(){
+    this.stopAuto();
+    if(!this.currentNovel)return;
+    const speed=(this.settings.autoSpeed||3)*1000;
+    this.autoTimer=setInterval(()=>{
+      if(this.currentIndex>=this.currentNovel.messages.length-1){
+        this.stopAuto();
+        showToast('已到最后一条');
+        return;
+      }
+      this.goNext();
+    },speed);
+  },
+
+  stopAuto(){
+    if(this.autoTimer){
+      clearInterval(this.autoTimer);
+      this.autoTimer=null;
+    }
+  },
+
+  toggleAuto(){
+    if(this.autoTimer){
+      this.stopAuto();
+      this.settings.autoPlay=false;
+    }else{
+      this.settings.autoPlay=true;
+      this.startAuto();
+    }
+    this.saveSettings();
+    this.applyReaderSettings();
+  },
+
+  applyReaderSettings(){
+    // 自动前进开关
+    const autoSwitch=document.getElementById('novelAutoSwitch');
+    autoSwitch.classList.toggle('active',!!this.settings.autoPlay);
+
+    // 自动前进速度
+    const speedSlider=document.getElementById('novelAutoSpeed');
+    const speedVal=document.getElementById('novelAutoSpeedVal');
+    speedSlider.value=this.settings.autoSpeed||3;
+    speedVal.textContent=(this.settings.autoSpeed||3)+'s';
+
+    // 保存进度开关
+    const progressSwitch=document.getElementById('novelSaveProgressSwitch');
+    progressSwitch.classList.toggle('active',this.settings.saveProgress!==false);
+
+    // 阅读背景
+    this._applyReaderBg();
+  },
+
+  _applyReaderBg(){
+    const bg=document.getElementById('novelChatBg');
+    const preview=document.getElementById('novelBgPreview');
+    const clearBtn=document.getElementById('novelClearBgBtn');
+    if(this.settings.bgImage){
+      bg.style.cssText='--novel-bg-url:url('+this.settings.bgImage+')';
+      bg.classList.add('has-bg');
+      preview.src=this.settings.bgImage;
+      preview.style.display='block';
+      clearBtn.style.display='inline-block';
+    }else{
+      bg.classList.remove('has-bg');
+      bg.removeAttribute('style');
+      preview.style.display='none';
+      clearBtn.style.display='none';
+    }
+  },
+
+  // ===== 事件绑定 =====
+  bindEvents(){
+    // 导航按钮
+    document.getElementById('novelNavFirst').addEventListener('click',()=>this.goFirst());
+    document.getElementById('novelNavPrev').addEventListener('click',()=>this.goPrev());
+    document.getElementById('novelNavNext').addEventListener('click',()=>this.goNext());
+    document.getElementById('novelNavLast').addEventListener('click',()=>this.goLast());
+
+    // 退出
+    document.getElementById('novelReaderExit').addEventListener('click',()=>this.close());
+
+    // 设置按钮
+    document.getElementById('novelReaderSettings').addEventListener('click',()=>{
+      this.applyReaderSettings();
+      document.getElementById('novelSettings').classList.add('show');
+    });
+    document.getElementById('novelSettingsClose').addEventListener('click',()=>{
+      document.getElementById('novelSettings').classList.remove('show');
+      // 如果自动前进状态变了，同步处理
+      if(this.settings.autoPlay&&!this.autoTimer){
+        this.startAuto();
+      }else if(!this.settings.autoPlay&&this.autoTimer){
+        this.stopAuto();
+      }
+    });
+
+    // 自动前进开关
+    document.getElementById('novelAutoSwitch').addEventListener('click',()=>{
+      this.settings.autoPlay=!this.settings.autoPlay;
+      document.getElementById('novelAutoSwitch').classList.toggle('active',this.settings.autoPlay);
+      this.saveSettings();
+    });
+
+    // 自动前进速度
+    document.getElementById('novelAutoSpeed').addEventListener('input',e=>{
+      const val=parseInt(e.target.value);
+      document.getElementById('novelAutoSpeedVal').textContent=val+'s';
+      this.settings.autoSpeed=val;
+      this.saveSettings();
+      // 如果正在自动播放，重启定时器
+      if(this.autoTimer){
+        this.stopAuto();
+        this.startAuto();
+      }
+    });
+
+    // 保存进度开关
+    document.getElementById('novelSaveProgressSwitch').addEventListener('click',()=>{
+      this.settings.saveProgress=!this.settings.saveProgress;
+      document.getElementById('novelSaveProgressSwitch').classList.toggle('active',this.settings.saveProgress);
+      this.saveSettings();
+    });
+
+    // 阅读背景上传
+    document.getElementById('novelBgUploadArea').addEventListener('click',()=>{
+      document.getElementById('novelBgFileInput').click();
+    });
+    document.getElementById('novelBgFileInput').addEventListener('change',e=>{
+      const f=e.target.files[0];
+      if(!f)return;
+      if(f.size>5*1024*1024){showToast('图片不能超过5MB');e.target.value='';return}
+      const r=new FileReader();
+      r.onload=ev=>{
+        App.compress(ev.target.result,800,.7).then(c=>{
+          this.settings.bgImage=c;
+          this.saveSettings();
+          this._applyReaderBg();
+          showToast('阅读背景已设置');
+        }).catch(()=>showToast('图片处理失败'));
+      };
+      r.readAsDataURL(f);
+      e.target.value='';
+    });
+    document.getElementById('novelClearBgBtn').addEventListener('click',()=>{
+      this.settings.bgImage='';
+      this.saveSettings();
+      this._applyReaderBg();
+      showToast('阅读背景已清除');
+    });
+
+    // 键盘快捷键
+    document.addEventListener('keydown',e=>{
+      if(!document.getElementById('novelReader').classList.contains('show'))return;
+      if(e.key==='ArrowLeft'){e.preventDefault();this.goPrev()}
+      else if(e.key==='ArrowRight'){e.preventDefault();this.goNext()}
+      else if(e.key==='Home'){e.preventDefault();this.goFirst()}
+      else if(e.key==='End'){e.preventDefault();this.goLast()}
+    });
+  },
+
+  init(){
+    this.bindEvents();
   }
 };
 document.addEventListener('DOMContentLoaded',()=>{App.init()});
+</script>
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(function(e){console.warn('SW注册失败:',e)});
+}
 </script>
 </body>
 </html>
