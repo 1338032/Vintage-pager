@@ -1,5 +1,5 @@
 // ⚠️ 每次更新 index.html 后必须手动修改这里的版本号，否则用户看不到更新！
-var CACHE_NAME = 'pager-v1';
+var CACHE_NAME = 'pager-v3';
 
 self.addEventListener('install', function(e) {
   e.waitUntil(self.skipWaiting());
