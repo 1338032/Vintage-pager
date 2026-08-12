@@ -24,6 +24,7 @@
   --bor:#00ff4133;--shd:#00ff4122;
   --inp:#111;--ov:rgba(0,0,0,0.92);
   --sb-tr:#0a0a0a;--sb-th:#00ff4144;
+  --boot-scan:rgba(0,255,65,0.15);--boot-scan-mid:rgba(0,255,65,0.3);
 }
 [data-theme="white"]{
   --bg1:#f0f0f0;--bg2:#e0e0e0;--bg3:#d0d0d0;
@@ -34,6 +35,7 @@
   --bor:#ccc;--shd:rgba(0,0,0,0.1);
   --inp:#fff;--ov:rgba(240,240,240,0.96);
   --sb-tr:#e0e0e0;--sb-th:#aaa;
+  --boot-scan:rgba(51,51,51,0.15);--boot-scan-mid:rgba(51,51,51,0.3);
 }
 [data-theme="pink"]{
   --bg1:#1a0a10;--bg2:#2a1020;--bg3:#3a1a30;
@@ -44,6 +46,7 @@
   --bor:#ff69b433;--shd:#ff69b422;
   --inp:#1a0a10;--ov:rgba(26,10,16,0.95);
   --sb-tr:#1a0a10;--sb-th:#ff69b444;
+  --boot-scan:rgba(255,105,180,0.15);--boot-scan-mid:rgba(255,105,180,0.3);
 }
 [data-theme="blue"]{
   --bg1:#0a0a1a;--bg2:#101030;--bg3:#1a1a40;
@@ -54,6 +57,7 @@
   --bor:#00bfff33;--shd:#00bfff22;
   --inp:#0a0a1a;--ov:rgba(10,10,26,0.95);
   --sb-tr:#0a0a1a;--sb-th:#00bfff44;
+  --boot-scan:rgba(0,191,255,0.15);--boot-scan-mid:rgba(0,191,255,0.3);
 }
 [data-theme="brown-green"]{
   --bg1:#1a1a0a;--bg2:#2a2a10;--bg3:#3a3a1a;
@@ -64,6 +68,7 @@
   --bor:#bdb76b33;--shd:#bdb76b22;
   --inp:#1a1a0a;--ov:rgba(26,26,10,0.95);
   --sb-tr:#1a1a0a;--sb-th:#bdb76b44;
+  --boot-scan:rgba(189,183,107,0.15);--boot-scan-mid:rgba(189,183,107,0.3);
 }
 html,body{width:100%;height:100%;overflow:hidden;background:var(--bg1);color:var(--t1)}
 
@@ -110,6 +115,8 @@ body.color-bg .bg-preview{filter:none}
 body.color-bg .novel-cover img{filter:none}
 
 .chat-messages{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;min-height:100%}
+/* 虚拟滚动占位元素：代表未渲染为真实DOM的历史消息所占据的高度 */
+.v-spacer{flex-shrink:0;width:100%}
 .date-divider{text-align:center;padding:10px 0;position:relative;margin:8px 0}
 .date-divider::before{content:'';position:absolute;top:50%;left:10%;right:10%;height:1px;background:var(--bor)}
 .date-divider span{position:relative;background:var(--bg1);padding:0 12px;font-size:10px;color:var(--td);letter-spacing:2px}
@@ -129,6 +136,17 @@ body.color-bg .novel-cover img{filter:none}
 .message-wrapper.center .message-bubble{background:transparent;border:1px dashed var(--bor);color:var(--td);text-align:center;font-size:12px;font-style:italic;box-shadow:none;padding:8px 18px;border-radius:20px!important}
 .message-wrapper.center .message-sender{display:none}
 .message-wrapper.center .message-time{text-align:center}
+/* 方角气泡：靠近头像一侧增加小三角，模拟微信对话框的指向效果；三角颜色通过--bubble-tail-color跟随气泡背景色（在applyColors中设置） */
+body.bubble-square .message-wrapper.left .message-bubble::before{
+  content:'';position:absolute;left:-7px;top:12px;width:0;height:0;
+  border-style:solid;border-width:7px 8px 7px 0;
+  border-color:transparent var(--bubble-tail-color,transparent) transparent transparent;
+}
+body.bubble-square .message-wrapper.right .message-bubble::before{
+  content:'';position:absolute;right:-7px;top:12px;width:0;height:0;
+  border-style:solid;border-width:7px 0 7px 8px;
+  border-color:transparent transparent transparent var(--bubble-tail-color,transparent);
+}
 /* 打字机光标 */
 .typing-cursor{display:inline-block;width:2px;height:1em;background:var(--t1);margin-left:2px;animation:blink .6s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
@@ -155,6 +173,7 @@ body.color-bg .novel-cover img{filter:none}
 .msg-input::placeholder{color:var(--td)}
 .send-btn{width:44px;height:40px;border:1px solid var(--ac);background:var(--acd);color:var(--ac);border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
 .send-btn:active{background:var(--ac);color:var(--bg1);transform:scale(.95)}
+.send-btn:disabled{opacity:.5;cursor:not-allowed}
 
 /* 撤回按钮 */
 .undo-btn{position:fixed;bottom:190px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--ac);background:var(--bg2);color:var(--ac);font-size:18px;cursor:pointer;z-index:100;display:none;align-items:center;justify-content:center;box-shadow:0 2px 10px var(--shd);transition:all .2s}
@@ -210,6 +229,13 @@ body.color-bg .novel-cover img{filter:none}
 .setting-label::before{content:'>';color:var(--ac);font-weight:bold}
 .setting-input{width:100%;background:var(--inp);border:1px solid var(--bor);color:var(--t1);padding:10px 12px;border-radius:6px;font-size:14px;outline:none;font-family:'RetroFont',monospace;transition:border-color .2s}
 .setting-input:focus{border-color:var(--ac)}
+.custom-css-textarea{min-height:160px;resize:vertical;font-size:12px;line-height:1.6;margin-top:4px}
+#customCssSection.active .setting-label{color:var(--ac)}
+.css-help-var-box{max-height:260px;overflow-y:auto;background:var(--inp);border:1px solid var(--bor);border-radius:6px;padding:10px 12px;font-size:11px;line-height:1.6;color:var(--t2);white-space:pre-wrap;word-break:break-all;font-family:'RetroFont',monospace}
+.css-example-card{border:1px solid var(--bor);border-radius:8px;padding:12px;margin-bottom:10px}
+.css-example-card-title{font-size:13px;color:var(--t1);margin-bottom:4px}
+.css-example-card-desc{font-size:12px;color:var(--td);margin-bottom:8px;line-height:1.6}
+.css-example-card pre{max-height:110px;overflow-y:auto;background:var(--inp);border:1px solid var(--bor);border-radius:6px;padding:8px 10px;font-size:11px;line-height:1.5;color:var(--t2);white-space:pre-wrap;word-break:break-all;margin-bottom:8px;font-family:'RetroFont',monospace}
 .setting-btn{width:100%;padding:12px;border:1px solid var(--ac);background:var(--acd);color:var(--ac);border-radius:6px;cursor:pointer;font-size:13px;font-family:'RetroFont',monospace;transition:all .2s;letter-spacing:1px}
 .setting-btn:active{background:var(--ac);color:var(--bg1);transform:scale(.98)}
 .setting-btn.danger{border-color:#ff4444;color:#ff4444;background:rgba(255,68,68,.1)}
@@ -225,10 +251,14 @@ body.color-bg .novel-cover img{filter:none}
 .theme-option[data-theme="pink"]{background:#ff69b4}
 .theme-option[data-theme="blue"]{background:#00bfff}
 .theme-option[data-theme="brown-green"]{background:#bdb76b}
+.theme-grid.disabled{opacity:.4;pointer-events:none}
 
 .bubble-shape-grid{display:flex;gap:8px;flex-wrap:wrap}
 .bubble-shape-option{padding:8px 14px;border:1px solid var(--bor);border-radius:6px;color:var(--td);cursor:pointer;font-size:12px;transition:all .2s}
 .bubble-shape-option.active{border-color:var(--ac);color:var(--ac);background:var(--acd)}
+.fill-type-grid{display:flex;gap:8px;flex-wrap:wrap}
+.fill-type-option{padding:8px 14px;border:1px solid var(--bor);border-radius:6px;color:var(--td);cursor:pointer;font-size:12px;transition:all .2s}
+.fill-type-option.active{border-color:var(--ac);color:var(--ac);background:var(--acd)}
 
 .color-picker-row{display:flex;align-items:center;gap:10px}
 .color-preview{width:36px;height:36px;border-radius:6px;border:1px solid var(--bor);cursor:pointer}
@@ -341,7 +371,7 @@ body.color-bg .novel-cover img{filter:none}
 .notebook-btn{width:36px;height:36px;border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s}
 .notebook-btn:active{background:var(--acd);transform:scale(.95)}
 .notebook-btn:active{background:var(--acd);transform:scale(.95)}
-.confirm-dialog{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:10001;display:none;align-items:center;justify-content:center;padding:20px}
+.confirm-dialog{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:10010;display:none;align-items:center;justify-content:center;padding:20px}
 .confirm-dialog.show{display:flex}
 .confirm-box{background:var(--bg2);border:1px solid var(--bor);border-radius:12px;padding:20px;max-width:300px;width:100%;animation:cIn .2s ease-out}
 @keyframes cIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
@@ -352,6 +382,7 @@ body.color-bg .novel-cover img{filter:none}
 .confirm-btn.ok{border:1px solid var(--ac);background:var(--acd);color:var(--ac)}
 .confirm-btn.ok.danger{border-color:#ff4444;color:#ff4444;background:rgba(255,68,68,.1)}
 .confirm-btn:active{transform:scale(.97)}
+.confirm-btn:disabled{opacity:.5;cursor:not-allowed}
 
 .upload-area{border:2px dashed var(--bor);border-radius:8px;padding:20px;text-align:center;cursor:pointer;transition:all .2s;color:var(--td);font-size:12px}
 .upload-area:active{border-color:var(--ac);background:var(--acd)}
@@ -376,6 +407,25 @@ body.color-bg .novel-cover img{filter:none}
 .edit-textarea{width:100%;min-height:80px;max-height:180px;background:var(--inp);border:1px solid var(--bor);color:var(--t1);padding:10px 12px;border-radius:8px;font-size:14px;outline:none;resize:vertical;font-family:'RetroFont',monospace;line-height:1.5;margin-bottom:14px}
 .edit-textarea:focus{border-color:var(--ac)}
 .edit-btns{display:flex;gap:10px}
+
+/* 编辑历史（长按撤回按钮查看） */
+.history-dialog{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:10006;display:none;align-items:center;justify-content:center;padding:20px}
+.history-dialog.show{display:flex}
+.history-box{background:var(--bg2);border:1px solid var(--bor);border-radius:12px;padding:20px;max-width:360px;width:100%;max-height:76vh;display:flex;flex-direction:column;animation:cIn .2s ease-out}
+.history-box-title{font-size:14px;color:var(--t2);margin-bottom:4px;letter-spacing:1px;display:flex;align-items:center;gap:6px;flex-shrink:0}
+.history-box-hint{font-size:10px;color:var(--td);margin-bottom:12px;line-height:1.5;flex-shrink:0}
+.history-search-input{flex-shrink:0;margin-bottom:12px;font-size:13px;padding:8px 10px}
+.history-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.history-item{display:flex;align-items:center;gap:10px;border:1px solid var(--bor);border-radius:8px;background:var(--bg3);padding:10px 12px;cursor:pointer;transition:all .2s}
+.history-item:active{background:var(--acd);transform:scale(.98)}
+.history-item-icon{width:30px;height:30px;border-radius:50%;border:1px solid var(--ac);color:var(--ac);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px}
+.history-item-icon.danger{border-color:#ff4444;color:#ff4444}
+.history-item-info{flex:1;min-width:0}
+.history-item-title{font-size:12px;color:var(--t1);margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-item-preview{font-size:11px;color:var(--td);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-item-time{font-size:10px;color:var(--td);flex-shrink:0;white-space:nowrap;align-self:flex-start;margin-top:2px}
+.history-empty{text-align:center;padding:30px 10px;color:var(--td);font-size:12px}
+.history-btns{display:flex;gap:10px;flex-shrink:0}
 
 /* 多选 */
 .multi-select-bar{position:fixed;bottom:0;left:0;width:100%;background:var(--bg2);border-top:1px solid var(--bor);padding:10px 16px;display:none;align-items:center;justify-content:space-between;z-index:500;gap:10px}
@@ -659,7 +709,7 @@ body.color-bg .novel-cover img{filter:none}
 .boot-crt-overlay::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.2) 0px,rgba(0,0,0,0.2) 1px,transparent 1px,transparent 3px);animation:scan .1s linear infinite}
 .boot-crt-overlay::after{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,0.5) 100%)}
 .boot-noise-overlay{position:absolute;top:-50%;left:-50%;width:200%;height:200%;pointer-events:none;z-index:2;opacity:0.05;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:noise .5s steps(8) infinite}
-.boot-scanline{position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,transparent 0%,rgba(0,255,65,0.15) 20%,rgba(0,255,65,0.3) 50%,rgba(0,255,65,0.15) 80%,transparent 100%);z-index:3;animation:bootScanline 3s linear infinite;pointer-events:none}
+.boot-scanline{position:fixed;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,transparent 0%,var(--boot-scan) 20%,var(--boot-scan-mid) 50%,var(--boot-scan) 80%,transparent 100%);z-index:3;animation:bootScanline 3s linear infinite;pointer-events:none}
 @keyframes bootScanline{0%{top:-3px}100%{top:100%}}
 .boot-screen .boot-logo,.boot-screen .boot-title,.boot-screen .boot-subtitle,.boot-screen .boot-loader,.boot-screen .boot-status,.boot-screen .boot-log{position:relative;z-index:4}
 .boot-blink{display:inline-block;animation:blink .6s infinite}
@@ -858,6 +908,7 @@ body.color-bg .novel-cover img{filter:none}
 .global-bg-label{font-size:11px;color:var(--td);flex:1}
 /* ===== 存档搜索 ===== */
 .archive-card.filter-hidden{display:none}
+.novel-card.filter-hidden{display:none}
 .archive-filter-hint{text-align:center;padding:16px;color:var(--td);font-size:12px;display:none}
 .archive-filter-hint.show{display:block}
 /* ===== 数据管理卡片 ===== */
@@ -925,6 +976,37 @@ body.color-bg .msg-avatar img{filter:none}
 .list-expand-btn{width:100%;padding:8px;border:1px dashed var(--bor);background:transparent;color:var(--td);border-radius:8px;cursor:pointer;font-size:11px;transition:all .2s;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:6px}
 .list-expand-btn:active{border-color:var(--ac);color:var(--ac);background:var(--acd)}
 .char-card-item.list-hidden,.preset-chip.list-hidden{display:none}
+/* 关于页可复制条目 */
+.about-copy-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--bor);border-radius:8px;background:var(--bg3);cursor:pointer;transition:all .2s}
+.about-copy-item:active{border-color:var(--ac);background:var(--acd);transform:scale(.98)}
+.about-copy-icon{font-size:16px;color:var(--ac);flex-shrink:0}
+.about-copy-text{flex:1;font-size:13px;color:var(--t2);word-break:break-all;line-height:1.4}
+.about-copy-btn{font-size:14px;color:var(--td);flex-shrink:0;transition:color .2s}
+.about-copy-item:active .about-copy-btn{color:var(--ac)}
+/* 数据存储面板 */
+.data-storage-panel{border:1px solid var(--bor);border-radius:10px;background:var(--bg3);padding:14px;margin-bottom:16px}
+.data-storage-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.data-storage-title{font-size:12px;color:var(--t2);letter-spacing:1px;display:flex;align-items:center;gap:6px}
+.data-storage-title i{color:var(--ac)}
+.data-storage-backup{font-size:10px;color:var(--td);white-space:nowrap}
+.data-storage-list{display:flex;flex-direction:column;gap:10px}
+.data-storage-loading{font-size:11px;color:var(--td);text-align:center;padding:8px}
+.data-storage-row{display:flex;align-items:center;gap:10px}
+.data-storage-icon{width:28px;height:28px;border-radius:6px;background:var(--acd);color:var(--ac);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.data-storage-info{flex:1;min-width:0}
+.data-storage-name{font-size:12px;color:var(--t1);display:flex;justify-content:space-between;gap:8px;margin-bottom:3px}
+.data-storage-size{color:var(--ac);font-size:11px}
+.data-storage-bar-track{height:5px;background:var(--bg1);border-radius:3px;overflow:hidden}
+.data-storage-bar{height:100%;background:var(--ac);border-radius:3px;transition:width .4s ease-out;min-width:2px}
+.data-storage-total{margin-top:10px;padding-top:10px;border-top:1px solid var(--bor);font-size:11px;color:var(--td);text-align:center}
+.data-storage-total b{color:var(--t2)}
+/* 小说导入悬浮按钮 */
+.novel-list-spacer{height:80px}
+.novel-import-fab{position:fixed;right:20px;bottom:24px;width:52px;height:52px;border-radius:50%;border:1px solid var(--ac);background:var(--acd);color:var(--ac);font-size:24px;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.35),0 0 12px var(--shd);transition:all .2s;z-index:1050} .archive-panel.show .archive-tab-page#atabNovels.active .novel-import-fab{display:flex}
+.novel-import-fab:active{background:var(--ac);color:var(--bg1);transform:scale(.9)}
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  .novel-import-fab{bottom:calc(24px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body data-theme="black">
@@ -1069,13 +1151,18 @@ body.color-bg .msg-avatar img{filter:none}
       </div>
       <div class="setting-section">
         <div class="setting-label">主题色调</div>
-        <div class="theme-grid">
+        <div class="theme-grid" id="themeGrid">
           <div class="theme-option active" data-theme="black"></div>
           <div class="theme-option" data-theme="white"></div>
           <div class="theme-option" data-theme="pink"></div>
           <div class="theme-option" data-theme="blue"></div>
           <div class="theme-option" data-theme="brown-green"></div>
         </div>
+        <div class="fullscreen-row" style="margin-top:10px">
+          <span style="font-size:12px;color:var(--td)">跟随系统深色/浅色自动切换</span>
+          <div class="fullscreen-switch" id="themeFollowSystemSwitch"></div>
+        </div>
+        <div class="fullscreen-hint">开启后主题在系统深色/浅色模式间自动切换（对应"黑色"/"白色"），上方主题格子将暂时不可手动选择</div>
       </div>
       <div class="setting-section">
         <div class="setting-label">聊天背景图</div>
@@ -1113,7 +1200,7 @@ body.color-bg .msg-avatar img{filter:none}
         <div class="bubble-shape-grid">
           <div class="bubble-shape-option active" data-shape="round">圆角</div>
           <div class="bubble-shape-option" data-shape="square">方角</div>
-          <div class="bubble-shape-option" data-shape="pill">胶囊</div>
+          <div class="bubble-shape-option" data-shape="pill">圆润</div>
         </div>
       </div>
       <div class="setting-section">
@@ -1121,6 +1208,15 @@ body.color-bg .msg-avatar img{filter:none}
         <div class="range-row">
           <input type="range" class="range-slider" id="bubbleSize" min="10" max="20" value="14">
           <span class="range-value" id="bubbleSizeVal">14px</span>
+        </div>
+      </div>
+      <div class="setting-section">
+        <div class="setting-label">气泡填充方式</div>
+        <div class="fill-type-grid" id="globalFillTypeGrid">
+          <div class="fill-type-option active" data-fill="solid">纯色</div>
+          <div class="fill-type-option" data-fill="gradient">渐变色</div>
+          <div class="fill-type-option" data-fill="glass">毛玻璃</div>
+          <div class="fill-type-option" data-fill="border">边框风格</div>
         </div>
       </div>
       <div class="setting-section">
@@ -1137,6 +1233,19 @@ body.color-bg .msg-avatar img{filter:none}
           <div class="color-preview" id="otherBubbleColorPreview" style="background:#1a2a1a"></div>
           <input type="color" class="color-input-hidden" id="otherBubbleColor" value="#1a2a1a">
           <span style="font-size:12px;color:var(--td)">点击色块修改</span>
+        </div>
+      </div>
+      <div class="setting-section" id="gradientColorSection" style="display:none">
+        <div class="setting-label">渐变结束色 <span style="font-weight:normal;color:var(--td);font-size:11px">（仅"渐变色"填充方式生效，与上方颜色组成渐变）</span></div>
+        <div class="color-picker-row">
+          <div class="color-preview" id="myBubbleColor2Preview" style="background:#00ff41"></div>
+          <input type="color" class="color-input-hidden" id="myBubbleColor2" value="#00ff41">
+          <span style="font-size:12px;color:var(--td)">我方渐变结束色</span>
+        </div>
+        <div class="color-picker-row" style="margin-top:8px">
+          <div class="color-preview" id="otherBubbleColor2Preview" style="background:#00ff41"></div>
+          <input type="color" class="color-input-hidden" id="otherBubbleColor2" value="#00ff41">
+          <span style="font-size:12px;color:var(--td)">对方渐变结束色</span>
         </div>
       </div>
       <div class="setting-section">
@@ -1177,6 +1286,25 @@ body.color-bg .msg-avatar img{filter:none}
           <button class="typewriter-toggle" id="twToggle">关闭</button>
           <input type="range" class="range-slider" id="twSpeed" min="20" max="120" value="50" style="flex:1">
           <span class="range-value" id="twSpeedVal">50ms</span>
+        </div>
+      </div>
+      <div class="setting-section" id="customCssSection">
+        <div class="setting-label">主题自定义进阶 · 自定义CSS</div>
+        <div class="fullscreen-row">
+          <span style="font-size:12px;color:var(--td)">启用自定义CSS覆盖</span>
+          <div class="fullscreen-switch" id="customCssSwitch"></div>
+        </div>
+        <div class="fullscreen-hint">开启后，下方CSS代码会在所有主题/气泡等设置之后生效，可用来覆盖对话气泡、字体、主题色调、寻呼机外壳等外观——不再局限于预设主题，相关系统设定将进入"可覆盖模式"</div>
+        <button class="setting-btn" id="customCssHelpBtn" style="margin:10px 0"><i class="bi bi-book"></i> 自定义CSS使用说明书</button>
+        <textarea id="customCssTextarea" class="setting-input custom-css-textarea" placeholder="在此粘贴或编写CSS代码，点击上方『使用说明书』查看变量/选择器清单及示例" spellcheck="false"></textarea>
+        <div class="preset-bar" style="margin-top:12px;margin-bottom:0">
+          <div class="preset-bar-title"><i class="bi bi-bookmark-star"></i> CSS预设 <span class="preset-bar-count" id="cssPresetCount">0</span></div>
+          <div class="preset-bar-input-row">
+            <input type="text" class="preset-bar-input" id="cssPresetNameInput" placeholder="输入名称保存 / 搜索..." maxlength="30">
+            <button class="preset-bar-save" id="cssPresetSaveBtn"><i class="bi bi-save"></i> 保存</button>
+          </div>
+          <div class="preset-chips" id="cssPresetList"></div>
+          <div class="preset-bar-hint" id="cssPresetFilterHint">无匹配预设</div>
         </div>
       </div>
       <div class="setting-section reset-section">
@@ -1224,9 +1352,34 @@ body.color-bg .msg-avatar img{filter:none}
         </div>
         <div class="fullscreen-hint">开启后主页和对话小说的气泡旁显示圆角头像，未上传则显示名称首字</div>
       </div>
+      <div class="setting-section">
+        <div class="setting-label">备份提醒</div>
+        <div class="fullscreen-row">
+          <span style="font-size:12px;color:var(--td)">定期弹窗提醒导出备份</span>
+          <div class="fullscreen-switch" id="backupRemindSwitch"></div>
+        </div>
+        <div class="fullscreen-hint">关闭后将不再主动弹窗提醒</div>
+      </div>
+      <div class="setting-section" id="backupRemindDaysSection">
+        <div class="setting-label">提醒间隔（天）</div>
+        <div class="range-row">
+          <input type="range" class="range-slider" id="backupRemindDays" min="1" max="30" value="7">
+          <span class="range-value" id="backupRemindDaysVal">7天</span>
+        </div>
+        <div class="fullscreen-hint">距离上次备份超过设定天数时提醒</div>
+      </div>
+      <div class="setting-section">
+        <div class="setting-label">可视区域条数</div>
+        <div class="range-row">
+          <input type="range" class="range-slider" id="vScrollCount" min="20" max="100" value="40">
+          <span class="range-value" id="vScrollCountVal">40条</span>
+        </div>
+        <div class="fullscreen-hint">同时保留在屏幕内存中的消息数量，人物对话/旁白各计一条，时间分割线不计入；数值越大滚动越流畅但占用越多，消息很多时建议调大</div>
+      </div>
     </div>
     <div class="tab-page" id="tabData">
       <input type="file" accept=".json" id="importFileInput" style="display:none">
+      <input type="file" accept=".json" id="importPresetFileInput" style="display:none">
       <div class="data-section-title">查找与导出</div>
       <div class="data-card-grid">
         <div class="data-card" id="searchBtn">
@@ -1249,9 +1402,28 @@ body.color-bg .msg-avatar img{filter:none}
           <div class="data-card-name">导入数据</div>
           <div class="data-card-desc">从JSON文件恢复</div>
         </div>
+        <div class="data-card" id="exportPresetBtn">
+          <div class="data-card-icon"><i class="bi bi-bookmark-plus"></i></div>
+          <div class="data-card-name">导出预设</div>
+          <div class="data-card-desc">导出人物或外观预设</div>
+        </div>
+        <div class="data-card" id="importPresetBtn">
+          <div class="data-card-icon"><i class="bi bi-bookmark-check"></i></div>
+          <div class="data-card-name">导入预设</div>
+          <div class="data-card-desc">自动识别并保存</div>
+        </div>
       </div>
       <div class="data-divider"></div>
       <div class="data-section-title">数据维护</div>
+      <div class="data-storage-panel" id="dataStoragePanel">
+        <div class="data-storage-header">
+          <span class="data-storage-title"><i class="bi bi-hdd-stack"></i> 存储占用</span>
+          <span class="data-storage-backup" id="dataBackupTime">上次备份：—</span>
+        </div>
+        <div class="data-storage-list" id="dataStorageList">
+          <div class="data-storage-loading">统计中...</div>
+        </div>
+      </div>
       <div class="data-card-grid" style="margin-bottom:16px">
         <div class="data-card full-width" id="cleanDataBtn">
           <div class="data-card-icon"><i class="bi bi-recycle"></i></div>
@@ -1276,10 +1448,19 @@ body.color-bg .msg-avatar img{filter:none}
           <div class="data-card-name">清除记录</div>
           <div class="data-card-desc">删除所有聊天消息</div>
         </div>
-        <div class="data-card danger" id="clearAllBtn">
+                <div class="data-card danger" id="clearAllBtn">
           <div class="data-card-icon"><i class="bi bi-exclamation-triangle"></i></div>
           <div class="data-card-name">清除全部</div>
           <div class="data-card-desc">删除全部数据不可恢复</div>
+        </div>
+      </div>
+      <div class="data-divider"></div>
+      <div class="data-section-title">关于</div>
+      <div class="data-card-grid">
+        <div class="data-card full-width" id="aboutBtn">
+          <div class="data-card-icon"><i class="bi bi-info-circle"></i></div>
+          <div class="data-card-name">关于寻呼机</div>
+          <div class="data-card-desc">版本信息 · 开源地址 · 使用条款</div>
         </div>
       </div>
     </div>
@@ -1318,9 +1499,166 @@ body.color-bg .msg-avatar img{filter:none}
       <div class="setting-label">人物设定</div>
       <textarea class="setting-input" id="charDesignDesc" placeholder="人物设定、性格、背景等（可选）" style="min-height:200px;resize:vertical;line-height:1.6"></textarea>
     </div>
-    <div class="setting-section" id="charDesignTimeSection">
+    <div class="setting-section">
+      <div class="setting-label">独立气泡样式</div>
+      <div class="fullscreen-row">
+        <span style="font-size:12px;color:var(--td)">为此人物单独设置气泡样式（不再跟随全局设置）</span>
+        <div class="fullscreen-switch" id="charDesignBubbleStyleSwitch"></div>
+      </div>
+      <div id="charDesignBubbleStyleBody" style="display:none;margin-top:12px">
+        <div class="fill-type-grid" id="charDesignFillTypeGrid" style="margin-bottom:12px">
+          <div class="fill-type-option active" data-fill="solid">纯色</div>
+          <div class="fill-type-option" data-fill="gradient">渐变色</div>
+          <div class="fill-type-option" data-fill="glass">毛玻璃</div>
+          <div class="fill-type-option" data-fill="border">边框风格</div>
+        </div>
+        <div class="color-picker-row">
+          <div class="color-preview" id="charDesignColor1Preview" style="background:#003300"></div>
+          <input type="color" class="color-input-hidden" id="charDesignColor1" value="#003300">
+          <span style="font-size:12px;color:var(--td)">主色</span>
+        </div>
+        <div class="color-picker-row" id="charDesignColor2Row" style="margin-top:8px;display:none">
+          <div class="color-preview" id="charDesignColor2Preview" style="background:#00ff41"></div>
+          <input type="color" class="color-input-hidden" id="charDesignColor2" value="#00ff41">
+          <span style="font-size:12px;color:var(--td)">渐变结束色</span>
+        </div>
+        <div class="color-picker-row" style="margin-top:8px">
+          <div class="color-preview" id="charDesignTextColorPreview" style="background:#00ff41"></div>
+          <input type="color" class="color-input-hidden" id="charDesignTextColor" value="#00ff41">
+          <span style="font-size:12px;color:var(--td)">文字颜色</span>
+        </div>
+        <div style="display:flex;justify-content:center;margin-top:14px">
+          <div class="message-bubble" id="charDesignBubblePreview" style="max-width:70%;display:inline-block">示例气泡文字</div>
+        </div>
+      </div>
+    </div>
+        <div class="setting-section" id="charDesignTimeSection">
       <div class="setting-label">创建时间</div>
       <div style="font-size:12px;color:var(--td);padding:4px 0" id="charDesignTime"></div>
+    </div>
+    <div class="setting-section" id="charDesignDeleteSection">
+      <button class="setting-btn danger" id="charDesignDeleteBtn"><i class="bi bi-trash"></i> 删除此人物</button>
+    </div>
+  </div>
+</div>
+
+<!-- 关于面板 -->
+<div class="char-design-panel" id="aboutPanel">
+  <div class="panel-header">
+    <button class="panel-close" id="aboutBack"><i class="bi bi-arrow-left"></i></button>
+    <span class="panel-title">关于寻呼机</span>
+    <span style="width:32px"></span>
+  </div>
+  <div class="char-design-body">
+    <div style="display:flex;flex-direction:column;align-items:center;padding:10px 0 20px">
+      <img src="icon-192.png" alt="图标" style="width:88px;height:88px;border-radius:20px;border:1px solid var(--bor);object-fit:cover">
+      <div style="font-size:20px;color:var(--t1);letter-spacing:3px;margin-top:14px">复古寻呼机</div>
+      <div style="font-size:12px;color:var(--ac);letter-spacing:1px;margin-top:4px">Version 1.0.0</div>
+    </div>
+    <div class="setting-section">
+      <div class="setting-label">产品介绍</div>
+      <div style="font-size:13px;color:var(--t2);line-height:1.8">复古寻呼机是一款模拟对话的创作工具，主打复古CRT寻呼机风格。适合写作对话式小说、剧本、角色扮演记录，支持多人物、旁白、自定义时间线，并可将对话转为小说导出多种格式。</div>
+    </div>
+    <div class="setting-section">
+      <div class="setting-label">创作者</div>
+      <div style="font-size:13px;color:var(--t2);line-height:1.8">作者：心田<br>本项目完全免费、开源，公益分享给所有创作者使用。</div>
+    </div>
+    <div class="setting-section">
+      <div class="setting-label">开源仓库</div>
+      <div class="setting-btn" id="aboutGithubBtn" style="display:flex;align-items:center;justify-content:center;gap:8px"><i class="bi bi-github"></i> GitHub 开源仓库</div>
+      <div style="font-size:11px;color:var(--td);margin-top:8px;line-height:1.6;word-break:break-all">github.com/1338032/Vintage-pager</div>
+    </div>
+    <div class="setting-section">
+      <div class="setting-label">使用条款</div>
+      <div style="font-size:13px;color:var(--t2);line-height:1.9">
+        <div style="color:#ff4444"><i class="bi bi-x-circle"></i> 禁止套壳发布</div>
+        <div style="color:#ff4444"><i class="bi bi-x-circle"></i> 禁止用于任何盈利用途</div>
+        <div style="color:var(--ac);margin-top:6px"><i class="bi bi-check-circle"></i> 欢迎二次创作</div>
+        <div style="color:var(--ac)"><i class="bi bi-check-circle"></i> 欢迎个人部署使用</div>
+        <div style="color:var(--ac)"><i class="bi bi-star-fill"></i> 喜欢请点个 Star 支持一下</div>
+      </div>
+    </div>
+    <div class="setting-section">
+      <div class="setting-label">在线使用</div>
+      <div class="setting-btn" id="aboutWebBtn" style="display:flex;align-items:center;justify-content:center;gap:8px"><i class="bi bi-globe"></i> 打开网页版寻呼机</div>
+      <div class="about-copy-item" data-copy="https://1338032.github.io/Vintage-pager/" style="margin-top:8px">
+        <i class="bi bi-link-45deg about-copy-icon"></i>
+        <span class="about-copy-text">1338032.github.io/Vintage-pager/</span>
+        <i class="bi bi-clipboard about-copy-btn"></i>
+      </div>
+      <div style="font-size:11px;color:var(--td);margin-top:8px;line-height:1.7">推荐使用 Edge 或 Chrome 浏览器打开，点击地址栏的「安装」图标即可添加到桌面，像 App 一样使用。</div>
+    </div>
+    <div class="setting-section">
+      <div class="setting-label">联系作者</div>
+      <div class="about-copy-item" data-copy="95567118758">
+        <i class="bi bi-heart-fill about-copy-icon" style="color:#ff2442"></i>
+        <span class="about-copy-text">小红书：95567118758</span>
+        <i class="bi bi-clipboard about-copy-btn"></i>
+      </div>
+      <div class="about-copy-item" data-copy="a13380324832@qq.com" style="margin-top:8px">
+        <i class="bi bi-envelope-fill about-copy-icon"></i>
+        <span class="about-copy-text">邮箱：a13380324832@qq.com</span>
+        <i class="bi bi-clipboard about-copy-btn"></i>
+      </div>
+      <div style="font-size:11px;color:var(--td);margin-top:8px;line-height:1.6">点击任意一项即可一键复制</div>
+    </div>
+  </div>
+</div>
+<!-- 自定义CSS使用说明书 -->
+<div class="char-design-panel" id="customCssHelpPanel">
+  <div class="panel-header">
+    <button class="panel-close" id="customCssHelpBack"><i class="bi bi-arrow-left"></i></button>
+    <span class="panel-title">自定义CSS使用说明书</span>
+    <span style="width:32px"></span>
+  </div>
+  <div class="char-design-body">
+    <div class="setting-section">
+      <div class="setting-label">这是什么</div>
+      <div style="font-size:13px;color:var(--t2);line-height:1.8">在"外观 → 主题自定义进阶"里打开"启用自定义CSS覆盖"后，你在文本框里写的CSS代码会被注入页面，并在所有主题、气泡颜色、气泡形状等设置之后生效——只要选择器/属性写得足够明确，几乎可以覆盖本应用任意外观表现，不再局限于预设主题。</div>
+    </div>
+    <div class="setting-section">
+      <div class="setting-label">怎么用</div>
+      <div style="font-size:13px;color:var(--t2);line-height:2">
+        ① 在下方"专属命名词清单"里找到想改的部分对应的CSS变量或选择器<br>
+        ② 把想要的效果 + 命名词清单一起发给AI，让它帮你写一段CSS（下面有现成的提示词模板）<br>
+        ③ 把AI给的代码粘贴进"自定义CSS"文本框，打开开关即可实时预览<br>
+        ④ 效果不满意就继续让AI改，或直接在文本框里手动微调
+      </div>
+    </div>
+    <div class="setting-section">
+      <div class="setting-label">专属命名词清单 <span style="font-weight:normal;color:var(--td);font-size:11px">（可复制发给AI）</span></div>
+      <pre class="css-help-var-box" id="cssVarRefBox"></pre>
+      <button class="setting-btn" id="cssVarCopyBtn" style="margin-top:8px"><i class="bi bi-clipboard"></i> 复制完整命名词清单</button>
+    </div>
+    <div class="setting-section">
+      <div class="setting-label">交给AI的提示词模板 <span style="font-weight:normal;color:var(--td);font-size:11px">（含清单，点击复制）</span></div>
+      <div style="font-size:12px;color:var(--td);line-height:1.7;margin-bottom:8px">已经把上面的命名词清单拼进提示词里了，复制后把括号里的效果描述换成你想要的，直接发给AI即可。</div>
+      <button class="setting-btn" id="cssPromptCopyBtn"><i class="bi bi-robot"></i> 复制"交给AI"提示词模板</button>
+    </div>
+    <div class="setting-section">
+      <div class="setting-label">示例美化 <span style="font-weight:normal;color:var(--td);font-size:11px">（可直接一键应用）</span></div>
+      <div id="cssExamplesContainer"></div>
+    </div>
+    <div class="setting-section">
+      <div class="setting-label">注意事项</div>
+      <div style="font-size:12px;color:var(--td);line-height:1.8">
+        · 自定义CSS只保存在本机本浏览器内，不会上传到任何服务器<br>
+        · 请只粘贴你信任来源的CSS代码<br>
+        · 关闭"启用自定义CSS覆盖"开关即可随时恢复到关闭前的外观，已填写的代码不会丢失
+      </div>
+    </div>
+  </div>
+</div>
+<!-- 导出预设类型选择弹窗 -->
+<div class="confirm-dialog" id="exportPresetDialog">
+  <div class="confirm-box">
+    <div class="confirm-text">导出哪一类预设？</div>
+    <div class="confirm-btns">
+      <button class="confirm-btn ok" id="exportPresetChar" style="flex:1">人物预设</button>
+      <button class="confirm-btn ok" id="exportPresetAppear" style="flex:1">外观预设</button>
+    </div>
+    <div class="confirm-btns" style="margin-top:10px">
+      <button class="confirm-btn cancel" id="exportPresetCancel" style="flex:1">取消</button>
     </div>
   </div>
 </div>
@@ -1346,6 +1684,17 @@ body.color-bg .msg-avatar img{filter:none}
     <div class="edit-btns">
       <button class="confirm-btn cancel" id="editCancel">取消</button>
       <button class="confirm-btn ok" id="editSave">保存</button>
+    </div>
+  </div>
+</div>
+<div class="history-dialog" id="historyDialog">
+  <div class="history-box">
+    <div class="history-box-title"><i class="bi bi-clock-history"></i> 编辑历史</div>
+    <div class="history-box-hint">点击任意一条记录，可回退到该次操作之前的版本</div>
+    <input type="text" class="setting-input history-search-input" id="historySearchInput" placeholder="搜索已删除/编辑的消息内容">
+    <div class="history-list" id="historyList"></div>
+    <div class="history-btns">
+      <button class="confirm-btn cancel" id="historyClose" style="flex:1">关闭</button>
     </div>
   </div>
 </div>
@@ -1376,8 +1725,15 @@ body.color-bg .msg-avatar img{filter:none}
       <div class="archive-list" id="archiveList"></div>
       <div class="archive-filter-hint" id="archiveFilterHint">无匹配存档</div>
     </div>
-    <div class="archive-tab-page" id="atabNovels">
+     <div class="archive-tab-page" id="atabNovels">
+      <div class="archive-save-row">
+        <input type="text" class="archive-save-input" id="novelSearchInput" placeholder="搜索书名...">
+      </div>
       <div class="archive-list" id="novelList"></div>
+      <div class="archive-filter-hint" id="novelFilterHint">无匹配小说</div>
+      <div class="novel-list-spacer"></div>
+      <button class="novel-import-fab" id="novelImportFab" title="导入对话小说"><i class="bi bi-plus-lg"></i></button>
+      <input type="file" accept=".json" id="novelImportFileInput" style="display:none">
     </div>
   </div>
   </div>
@@ -1471,29 +1827,44 @@ body.color-bg .msg-avatar img{filter:none}
     </div>
   </div>
 </div>
+<!-- 备份提醒弹窗 -->
+<div class="confirm-dialog" id="backupRemindDialog">
+  <div class="confirm-box">
+    <div style="text-align:center;font-size:32px;color:var(--ac);margin-bottom:10px"><i class="bi bi-clock-history"></i></div>
+    <div class="confirm-text" id="backupRemindText">距离上次备份已经有一段时间了，建议导出一份数据备份，避免清除缓存导致数据丢失。</div>
+    <div class="confirm-btns">
+      <button class="confirm-btn cancel" id="backupRemindLater">稍后再说</button>
+      <button class="confirm-btn ok" id="backupRemindNow">立即备份</button>
+    </div>
+    <div class="confirm-btns" style="margin-top:10px">
+      <button class="confirm-btn cancel" id="backupRemindNever" style="flex:1;font-size:11px">不再提醒</button>
+    </div>
+  </div>
+</div>
 <!-- 欢迎弹窗 -->
 <div class="welcome-dialog" id="welcomeDialog">
   <div class="welcome-box">
     <div class="welcome-icon"><i class="bi bi-phone-vibrate"></i></div>
     <div class="welcome-title">复古寻呼机</div>
     <div class="welcome-version">Version 1.0.0</div>
-        <div class="welcome-content">
+    <div class="welcome-content">
       <div class="welcome-section">
         <div class="welcome-section-title"><i class="bi bi-info-circle"></i> 产品介绍</div>
         <ul class="welcome-section-list">
-          <li>复古寻呼机模拟器是一款模拟对话的创作工具</li>
+          <li>复古寻呼机是一款模拟对话的创作工具</li>
           <li>适合写作对话式小说、剧本、角色扮演记录</li>
           <li>支持多人物对话、旁白叙述、自定义时间线</li>
-          <li>完全免费，公益分享给大家使用</li>
+          <li>可将对话转为小说并导出多种格式</li>
+          <li>完全免费开源，公益分享给大家使用</li>
         </ul>
       </div>
       <div class="welcome-section">
         <div class="welcome-section-title"><i class="bi bi-book"></i> 使用说明</div>
         <ul class="welcome-section-list">
           <li>底部选择「我方/对方/旁白」后输入消息发送</li>
-          <li>长按消息可编辑、删除、插入、多选</li>
+          <li>长按消息可复制、编辑、删除、插入、多选</li>
           <li>左上角齿轮进入设置，可管理人物和外观</li>
-          <li>左上角笔记本图标可打开文字数据板</li>
+          <li>左上角存档图标可保存对话、生成小说</li>
         </ul>
       </div>
       <div class="welcome-section">
@@ -1501,20 +1872,20 @@ body.color-bg .msg-avatar img{filter:none}
         <ul class="welcome-section-list">
           <li style="color:var(--ac);font-weight:bold">请务必定期导出数据备份！</li>
           <li>清除浏览器缓存会导致数据丢失</li>
-          <li>设置 → 数据 → 导出所有数据(JSON) 即可备份</li>
+          <li>设置 → 数据 → 导出JSON 即可完整备份</li>
           <li>建议每次写作结束后导出一份保存</li>
         </ul>
       </div>
       <div class="welcome-section">
-        <div class="welcome-section-title"><i class="bi bi-person-circle"></i> 联系作者</div>
+        <div class="welcome-section-title"><i class="bi bi-github"></i> 开源地址</div>
         <ul class="welcome-section-list">
-          <li>作者：心田</li>
-          <li>小红书号：27418565861</li>
-          <li>邮箱：a13380324832@qq.com</li>
+          <li>本项目已在 GitHub 开源</li>
+          <li>github.com/1338032/Vintage-pager</li>
+          <li>欢迎二创与个人部署，喜欢请点个 Star</li>
         </ul>
       </div>
     </div>
-    <div class="welcome-author">Made with <i class="bi bi-heart-fill" style="color:var(--ac)"></i> by 心田 · 完全免费 · 公益分享</div>
+    <div class="welcome-author">Made with <i class="bi bi-heart-fill" style="color:var(--ac)"></i> by 心田 · 免费 · 开源 · 公益分享</div>
     <button class="welcome-btn" id="welcomeOkBtn">开始使用</button>
   </div>
 </div>
@@ -1672,6 +2043,8 @@ const DB={
     try{charPresets=JSON.parse(localStorage.getItem('pager_charPresets')||'[]')}catch(e){charPresets=[]}
     let appearPresets=[];
     try{appearPresets=JSON.parse(localStorage.getItem('pager_appearPresets')||'[]')}catch(e){appearPresets=[]}
+    let cssPresets=[];
+    try{cssPresets=JSON.parse(localStorage.getItem('pager_cssPresets')||'[]')}catch(e){cssPresets=[]}
     const globalBg=localStorage.getItem('pager_novel_global_bg')||'';
     return{
       messages:messages,
@@ -1681,12 +2054,16 @@ const DB={
       novels:novels,
       charPresets:charPresets,
       appearPresets:appearPresets,
+      cssPresets:cssPresets,
       globalBg:globalBg,
       exportTime:new Date().toISOString(),
       version:'1.0.0'
     };
   },
   async importAll(data){
+    // 二次防护：即使调用方校验有疏漏，这里也不能在清空现有数据后才发现messages格式不对——
+    // 那样会造成数据已被清空但导入不完整、且外层大概率误报"导入成功"
+    if(data.messages&&!Array.isArray(data.messages)){throw new Error('备份数据格式不正确')}
     await this.clearMsg();await this.clearS();
     try{await this.clearBooks()}catch(e){}
     if(data.messages){
@@ -1714,6 +2091,9 @@ const DB={
     }
     if(data.appearPresets){
       try{localStorage.setItem('pager_appearPresets',JSON.stringify(data.appearPresets))}catch(e){}
+    }
+    if(data.cssPresets){
+      try{localStorage.setItem('pager_cssPresets',JSON.stringify(data.cssPresets))}catch(e){}
     }
     // 导入通用背景
     if(data.globalBg){
@@ -1779,7 +2159,21 @@ function showConfirm(text,onOk,danger=false){
   document.getElementById('confirmOk').className='confirm-btn ok'+(danger?' danger':'');
   d.classList.add('show');
   function clean(){d.classList.remove('show');document.getElementById('confirmCancel').removeEventListener('click',onC);document.getElementById('confirmOk').removeEventListener('click',onO);_cfClean=null}
-  function onC(){clean()}function onO(){clean();onOk()}
+  function onC(){clean()}
+  // 安全网：onOk若同步抛错或返回被拒绝的Promise，兜底提示一下而不是彻底静默失败；
+  // 已经自带try/catch的调用方这里不会触发（它们的Promise本来就不会reject），不影响原有提示
+  function onO(){
+    clean();
+    try{
+      const r=onOk();
+      if(r&&typeof r.then==='function'){
+        r.catch(err=>{console.error('confirm action failed:',err);showToast('操作失败，请重试')});
+      }
+    }catch(err){
+      console.error('confirm action failed:',err);
+      showToast('操作失败，请重试');
+    }
+  }
   document.getElementById('confirmCancel').addEventListener('click',onC);
   document.getElementById('confirmOk').addEventListener('click',onO);
   _cfClean=clean;
@@ -1787,10 +2181,155 @@ function showConfirm(text,onOk,danger=false){
 
 function generateId(){return Date.now().toString(36)+'_'+Math.random().toString(36).substring(2,8)}
 
+// ========== 气泡填充样式工具（全局气泡样式与单人物气泡样式覆盖共用，避免三处渲染路径各写一份） ==========
+// 十六进制颜色转rgba字符串，用于毛玻璃/边框风格的半透明底色；输入非法时回退到默认色而不是让样式失效
+function hexToRgba(hex,alpha){
+  let h=(hex||'').trim().replace('#','');
+  if(h.length===3)h=h.split('').map(c=>c+c).join('');
+  if(!/^[0-9a-fA-F]{6}$/.test(h))h='00ff41';
+  const r=parseInt(h.substring(0,2),16),g=parseInt(h.substring(2,4),16),b=parseInt(h.substring(4,6),16);
+  const a=(typeof alpha==='number'&&alpha>=0&&alpha<=1)?alpha:1;
+  return 'rgba('+r+','+g+','+b+','+a+')';
+}
+// 根据气泡填充样式描述{type,color1,color2,textColor}算出可直接赋给内联样式的属性集合。
+// type: solid(纯色)/gradient(渐变)/glass(毛玻璃)/border(边框风格)，未识别的type按solid处理。
+// 每个属性都给出明确取值（空字符串代表"清除内联覆盖，回退到样式表默认值"），调用方可直接整体赋值，不必逐个判断是否要清空。
+function resolveBubbleFill(style){
+  const st=style||{};
+  const type=st.type||'solid';
+  const c1=st.color1||'#003300';
+  const c2=st.color2||c1;
+  const tc=st.textColor||'#00ff41';
+  const out={background:c1,color:tc,border:'',backdropFilter:'',tailColor:c1};
+  if(type==='gradient'){
+    out.background='linear-gradient(135deg,'+c1+','+c2+')';
+  }else if(type==='glass'){
+    out.background=hexToRgba(c1,0.28);
+    out.border='1px solid '+hexToRgba(c1,0.5);
+    out.backdropFilter='blur(10px)';
+  }else if(type==='border'){
+    out.background=hexToRgba(c1,0.08);
+    out.border='1.5px solid '+c1;
+  }
+  return out;
+}
+
+// ========== 自定义CSS 使用说明书内容（专属命名词清单 + 示例，供“主题自定义进阶”功能使用） ==========
+// 内容基于本文件实际的CSS变量/选择器整理，保证复制给AI的信息与代码一致，不是凭空编造的“看起来像”的名字。
+const CUSTOM_CSS_VAR_REFERENCE=`/* ======== 复古寻呼机 · 自定义CSS 专属命名词清单 ======== */
+/* 下面这些CSS变量统一在 :root / [data-theme="..."] 里定义，在你的自定义CSS里重新赋值即可覆盖当前主题的默认值 */
+
+:root{
+  /* 背景色（从深到浅） */
+  --bg1: #0a0a0a;   /* 主背景色 */
+  --bg2: #1a1a1a;   /* 次级背景色（面板、卡片等） */
+  --bg3: #2a2a2a;   /* 三级背景色（更浅一级的卡片/悬浮层） */
+
+  /* 文字颜色 */
+  --t1: #00ff41;    /* 主文字色 */
+  --t2: #00cc33;    /* 次文字色（说明文字） */
+  --td: #008822;    /* 弱化文字色（提示/禁用文字） */
+
+  /* 强调色（按钮、选中态等） */
+  --ac: #00ff41;    /* 强调色 */
+  --acd: #004d13;   /* 强调色的暗底（按钮背景等） */
+
+  /* 对话气泡默认色（气泡颜色若在"外观"面板用取色器设置过，会以内联style覆盖这里，见下方重要提示） */
+  --bl-bg: #1a2a1a; /* 对方气泡默认背景 */
+  --bl-t: #00ff41;  /* 对方气泡默认文字色 */
+  --br-bg: #003300; /* 我方气泡默认背景 */
+  --br-t: #00ff41;  /* 我方气泡默认文字色 */
+
+  /* 边框与阴影 */
+  --bor: #00ff4133; /* 通用边框色 */
+  --shd: #00ff4122; /* 通用阴影/发光色 */
+
+  /* 输入框与遮罩层 */
+  --inp: #111;              /* 输入框背景 */
+  --ov: rgba(0,0,0,0.92);   /* 全屏面板/弹窗遮罩背景 */
+
+  /* 滚动条 */
+  --sb-tr: #0a0a0a;   /* 滚动条轨道 */
+  --sb-th: #00ff4144; /* 滚动条滑块 */
+}
+
+/* ======== 关键选择器（结构/外观相关） ======== */
+body                      /* 页面根元素，body[data-theme]控制当前主题；整体字体可在这里覆盖 */
+#pagerContainer           /* 寻呼机外壳容器，会带 skin-default/classic/rounded/flip/retro/cyber/minimal 之一 */
+.top-bar                  /* 顶部状态栏（PAGER标题栏） */
+#chatMessages             /* 聊天消息滚动容器 */
+.message-wrapper          /* 单条消息外层容器，同时带 .left/.right/.center 表示对方/我方/系统旁白 */
+.message-bubble           /* 消息气泡本体，背景/文字色/圆角/边框/毛玻璃都作用在这里 */
+.message-sender           /* 气泡上方的人物名称 */
+.message-time             /* 气泡下方的时间戳 */
+.msg-avatar                /* 头像（需先在"外观"里开启"显示头像"） */
+#inputArea / .input-area  /* 底部输入区域 */
+
+/* ======== 重要提示，AI写CSS时请注意 ======== */
+/* 1. 若气泡颜色/渐变/毛玻璃/边框是通过本应用"外观"面板的取色器/按钮设置的，会以内联style直接写在.message-bubble
+      元素上，优先级高于普通CSS规则。若你的自定义CSS改了背景色等属性却没有生效，请在该条规则末尾加 !important，例如：
+      .message-bubble{background:linear-gradient(135deg,#ff6ec4,#7873f5) !important}
+   2. *{font-family:'RetroFont',monospace} 是全局默认字体规则，用 body{font-family:...} 即可整体覆盖；
+      输入框/文本域等控件各自单独指定了字体，如果想统一，请额外加一条 input,textarea{font-family:...}
+   3. 主题变量建议写在 :root{...}（对所有主题生效）或 body[data-theme="black"]{...}（只对某个主题生效）里 */
+`;
+
+const CUSTOM_CSS_AI_PROMPT_EXAMPLE='我在用一个叫"复古寻呼机"的网页应用写对话体小说/角色扮演记录，想给它自定义一套CSS外观。下面是它的专属CSS变量和选择器清单，请你根据这份清单，帮我写一段CSS代码，实现"（在这里描述你想要的效果，比如：气泡改成粉紫色渐变毛玻璃质感、整体字体换成圆润一点的风格）"。只输出CSS代码本身，不要包裹<style>标签，也不要解释。\n\n'+CUSTOM_CSS_VAR_REFERENCE;
+
+const CUSTOM_CSS_EXAMPLES=[
+  {
+    name:'糖果渐变毛玻璃',
+    desc:'气泡改为粉紫渐变+毛玻璃质感，外壳描边发光',
+    css:`.message-wrapper.right .message-bubble{
+  background:linear-gradient(135deg,#ff6ec4,#7873f5) !important;
+  border:1px solid rgba(255,255,255,.35) !important;
+  backdrop-filter:blur(10px) !important;
+  -webkit-backdrop-filter:blur(10px) !important;
+  color:#fff !important;
+}
+.message-wrapper.left .message-bubble{
+  background:linear-gradient(135deg,#43cea2,#185a9d) !important;
+  border:1px solid rgba(255,255,255,.35) !important;
+  backdrop-filter:blur(10px) !important;
+  -webkit-backdrop-filter:blur(10px) !important;
+  color:#fff !important;
+}
+#pagerContainer{box-shadow:0 0 24px rgba(120,115,245,.35)}`
+  },
+  {
+    name:'霓虹描边',
+    desc:'气泡改为透明底+高亮描边的赛博霓虹风格',
+    css:`.message-bubble{
+  background:rgba(0,255,255,.06) !important;
+  border:1.5px solid #0ff !important;
+  color:#0ff !important;
+  box-shadow:0 0 10px rgba(0,255,255,.4);
+}
+:root{--ac:#0ff;--acd:#003333}`
+  },
+  {
+    name:'纸感浅色',
+    desc:'整体切换为柔和米白底色、深棕文字的纸质手账风',
+    css:`:root{
+  --bg1:#f5efe3;--bg2:#ece3d1;--bg3:#e2d6bd;
+  --t1:#4a3b2a;--t2:#6b5a45;--td:#9c8b73;
+  --ac:#a97142;--acd:#e9dcc7;
+  --bl-bg:#fffaf0;--bl-t:#4a3b2a;
+  --br-bg:#e9dcc7;--br-t:#4a3b2a;
+  --bor:#d8c8a8;--shd:rgba(90,70,40,.12);
+  --inp:#fffaf0;
+}
+/* 气泡颜色若在"外观"面板取色器里调过，会以内联style覆盖这里，必须加!important才能生效 */
+.message-wrapper.left .message-bubble{background:var(--bl-bg) !important;color:var(--bl-t) !important;box-shadow:0 2px 6px rgba(90,70,40,.15) !important}
+.message-wrapper.right .message-bubble{background:var(--br-bg) !important;color:var(--br-t) !important;box-shadow:0 2px 6px rgba(90,70,40,.15) !important}`
+  }
+];
+
 // ========== 预设管理器 ==========
 const Presets={
   CHAR_KEY:'pager_charPresets',
   APPEAR_KEY:'pager_appearPresets',
+  CSS_KEY:'pager_cssPresets',
 
   _load(key){
     try{const d=localStorage.getItem(key);return d?JSON.parse(d):[];}catch(e){return[]}
@@ -1821,6 +2360,18 @@ const Presets={
     let list=this.getAppearPresets();
     list=list.filter(p=>p.id!==id);
     this._save(this.APPEAR_KEY,list);
+  },
+
+  getCssPresets(){return this._load(this.CSS_KEY)},
+  saveCssPreset(name,data){
+    const list=this.getCssPresets();
+    list.push({id:generateId(),name,data,time:Date.now()});
+    this._save(this.CSS_KEY,list);
+  },
+  deleteCssPreset(id){
+    let list=this.getCssPresets();
+    list=list.filter(p=>p.id!==id);
+    this._save(this.CSS_KEY,list);
   }
 };
 
@@ -1831,14 +2382,19 @@ const App={
   myChars:[{id:'default_me',name:'我',note:'',desc:'',createTime:Date.now()}],
   otherChars:[{id:'default_other',name:'对方',note:'',desc:'',createTime:Date.now()}],
   currentCharId:'default_me', // 当前选中的人物id
-  s:{theme:'black',bgImage:'',bubbleShape:'round',bubbleSize:14,myBubbleColor:'#003300',otherBubbleColor:'#1a2a1a',myTextColor:'#00ff41',otherTextColor:'#00ff41',typewriter:false,twSpeed:50,skin:'default',msgAnim:'default',fullscreen:false,noteReplace:false,fixName:false,autoScroll:true,colorBg:false,showAvatar:false},
-  PAGE_SIZE:60,loadedCount:0,totalCount:0,allLoaded:false,isLoadingMore:false,
+  s:{theme:'black',themeFollowSystem:false,bgImage:'',bubbleShape:'round',bubbleSize:14,bubbleFillType:'solid',myBubbleColor:'#003300',otherBubbleColor:'#1a2a1a',myBubbleColor2:'#00ff41',otherBubbleColor2:'#00ff41',myTextColor:'#00ff41',otherTextColor:'#00ff41',typewriter:false,twSpeed:50,skin:'default',msgAnim:'default',fullscreen:false,noteReplace:false,fixName:false,autoScroll:true,colorBg:false,showAvatar:false,backupRemind:true,backupRemindDays:7,vScrollCount:40,customCssEnabled:false,customCssCode:''},
+  PAGE_SIZE:60,totalCount:0,allLoaded:false,isLoadingMore:false,
+  // ===== 虚拟滚动 =====
+  // msgWindow: 已加载到内存中的消息（按时间正序排列，不一定等于数据库全部消息）
+  // vStart/vEnd: msgWindow中当前真正渲染为DOM的区间 [vStart, vEnd)，其余部分用spacer占位
+  msgWindow:[],vStart:0,vEnd:0,avgRowHeight:70,_vShiftScheduled:false,
   multiMode:false,selectedIds:new Set(),
-  searchResults:[],searchIdx:-1,
+  searchResults:[],searchIdx:-1,searchToken:0,
   longTimer:null,longFired:false,
+  undoLongTimer:null,undoLongFired:false,
   _editClean:null,
   undoStack:[],
-  MAX_UNDO:20,
+  MAX_UNDO:30,
   twQueue:[],twRunning:false,
   insertAfterId:null,
 
@@ -1865,6 +2421,11 @@ const App={
     const oc=this.otherChars.find(c=>c.id===charId);
     if(oc)return oc.avatar||'';
     return '';
+  },
+  // 按id查找完整人物对象（我方/对方都找），用于读取气泡样式覆盖等需要完整对象的场景；找不到返回null
+  getCharById(charId){
+    if(!charId)return null;
+    return this.myChars.find(c=>c.id===charId)||this.otherChars.find(c=>c.id===charId)||null;
   },
   getInitial(name){
     if(!name)return '?';
@@ -1955,7 +2516,16 @@ const App={
       await wait(600);
       const boot=document.getElementById('bootScreen');
       boot.classList.add('fade-out');
-      setTimeout(()=>{boot.style.display='none';Welcome.show()},700);
+      setTimeout(()=>{
+        boot.style.display='none';
+        Welcome.show();
+        // 欢迎弹窗不显示时才检查备份提醒，避免同时弹两个
+        setTimeout(()=>{
+          if(!document.getElementById('welcomeDialog').classList.contains('show')){
+            this.checkBackupRemind();
+          }
+        },1200);
+      },700);
     }catch(e){
       console.error(e);
       setProgress(100,'ERROR: INIT FAILED');
@@ -2007,18 +2577,25 @@ const App={
 
   applyS(){
     const s=this.s;
-    document.body.setAttribute('data-theme',s.theme);
-    document.querySelectorAll('.theme-option').forEach(e=>e.classList.toggle('active',e.dataset.theme===s.theme));
+    this.applyEffectiveTheme();
+    document.getElementById('themeFollowSystemSwitch').classList.toggle('active',!!s.themeFollowSystem);
+    document.getElementById('themeGrid').classList.toggle('disabled',!!s.themeFollowSystem);
     // 更新发送者按钮文字
     this.updateSenderButtons();
     this.applyBg();
     document.querySelectorAll('.bubble-shape-option').forEach(e=>e.classList.toggle('active',e.dataset.shape===s.bubbleShape));
     document.getElementById('bubbleSize').value=s.bubbleSize;
     document.getElementById('bubbleSizeVal').textContent=s.bubbleSize+'px';
+    document.querySelectorAll('#globalFillTypeGrid .fill-type-option').forEach(e=>e.classList.toggle('active',e.dataset.fill===(s.bubbleFillType||'solid')));
+    document.getElementById('gradientColorSection').style.display=(s.bubbleFillType==='gradient')?'block':'none';
     document.getElementById('myBubbleColor').value=s.myBubbleColor;
     document.getElementById('myBubbleColorPreview').style.background=s.myBubbleColor;
     document.getElementById('otherBubbleColor').value=s.otherBubbleColor;
     document.getElementById('otherBubbleColorPreview').style.background=s.otherBubbleColor;
+    document.getElementById('myBubbleColor2').value=s.myBubbleColor2||'#00ff41';
+    document.getElementById('myBubbleColor2Preview').style.background=s.myBubbleColor2||'#00ff41';
+    document.getElementById('otherBubbleColor2').value=s.otherBubbleColor2||'#00ff41';
+    document.getElementById('otherBubbleColor2Preview').style.background=s.otherBubbleColor2||'#00ff41';
     const twBtn=document.getElementById('twToggle');
     twBtn.textContent=s.typewriter?'开启':'关闭';
     twBtn.classList.toggle('active',s.typewriter);
@@ -2028,6 +2605,10 @@ const App={
     document.getElementById('myTextColorPreview').style.background=s.myTextColor||'#00ff41';
     document.getElementById('otherTextColor').value=s.otherTextColor||'#00ff41';
     document.getElementById('otherTextColorPreview').style.background=s.otherTextColor||'#00ff41';
+    document.getElementById('customCssSwitch').classList.toggle('active',!!s.customCssEnabled);
+    document.getElementById('customCssTextarea').value=s.customCssCode||'';
+    document.getElementById('customCssSection').classList.toggle('active',!!s.customCssEnabled);
+    this.applyCustomCss();
     this.applyShape();this.applyColors();
     this.applySkin();
     document.querySelectorAll('.skin-option').forEach(e=>e.classList.toggle('active',e.dataset.skin===s.skin));
@@ -2038,12 +2619,19 @@ const App={
     document.getElementById('autoScrollSwitch').classList.toggle('active',s.autoScroll!==false);
     document.getElementById('colorBgSwitch').classList.toggle('active',s.colorBg);
     document.getElementById('showAvatarSwitch').classList.toggle('active',s.showAvatar);
+    document.getElementById('backupRemindSwitch').classList.toggle('active',s.backupRemind!==false);
+    document.getElementById('backupRemindDays').value=s.backupRemindDays||7;
+    document.getElementById('backupRemindDaysVal').textContent=(s.backupRemindDays||7)+'天';
+    document.getElementById('backupRemindDaysSection').style.display=(s.backupRemind!==false)?'block':'none';
+    document.getElementById('vScrollCount').value=this._vCount();
+    document.getElementById('vScrollCountVal').textContent=this._vCount()+'条';
     this.applyColorBg();
     // 渲染人物列表
     this.renderCharList();
     // 渲染预设
     this.renderCharPresets();
     this.renderAppearPresets();
+    this.renderCssPresets();
   },
 
   updateSenderButtons(){
@@ -2088,7 +2676,7 @@ const App={
       item.className='char-card-item';
       item.dataset.charId=ch.id;
       const timeStr=ch.createTime?new Date(ch.createTime).toLocaleDateString():'—';
-      const metaText=(ch.note?'备注：'+this.escapeHtml(ch.note)+' · ':'')+'创建：'+timeStr;
+      const metaText=(ch.note?'备注：'+this.escapeHtml(ch.note)+' · ':'')+'创建：'+timeStr+(ch.bubbleStyle?' · 独立气泡样式':'');
       item.innerHTML=`
         ${ch.avatar?'<div class="char-card-avatar has-img"><img src="'+ch.avatar+'" alt=""></div>':(ch.name?'<div class="char-card-avatar initial">'+this.escapeHtml(this.getInitial(ch.name))+'</div>':'<div class="char-card-avatar"><i class="bi '+icon+'"></i></div>')}
         <div class="char-card-info">
@@ -2097,7 +2685,22 @@ const App={
         </div>
         <i class="bi bi-chevron-right char-card-arrow"></i>
       `;
+      let charLongTimer=null,charLongFired=false;
+      const startLong=()=>{
+        charLongFired=false;
+        charLongTimer=setTimeout(()=>{
+          charLongFired=true;
+          navigator.vibrate&&navigator.vibrate(30);
+          this.deleteChar(ch.id,side);
+        },600);
+      };
+      const cancelLong=()=>{if(charLongTimer){clearTimeout(charLongTimer);charLongTimer=null}};
+      item.addEventListener('touchstart',startLong,{passive:true});
+      item.addEventListener('touchmove',cancelLong,{passive:true});
+      item.addEventListener('touchend',()=>{cancelLong();setTimeout(()=>{charLongFired=false},300)});
+      item.addEventListener('contextmenu',e=>{e.preventDefault();charLongFired=true;this.deleteChar(ch.id,side)});
       item.addEventListener('click',()=>{
+        if(charLongFired){charLongFired=false;return}
         this.openCharDesign(ch.id,side,false);
       });
       container.appendChild(item);
@@ -2151,21 +2754,62 @@ const App={
       if(!ch){showToast('人物不存在');return}
     }
     this._designState={charId:ch.id,side,isNew,ch,
-      orig:{name:ch.name||'',note:ch.note||'',desc:ch.desc||'',avatar:ch.avatar||''}};
+      orig:{name:ch.name||'',note:ch.note||'',desc:ch.desc||'',avatar:ch.avatar||'',bubbleStyle:JSON.stringify(ch.bubbleStyle||null)}};
     document.getElementById('charDesignTitle').textContent=isNew?'新建角色':'编辑角色';
     document.getElementById('charDesignName').value=ch.name||'';
     document.getElementById('charDesignNote').value=ch.note||'';
     document.getElementById('charDesignDesc').value=ch.desc||'';
     this._designAvatar=ch.avatar||'';
     this._renderDesignAvatar();
+    this._designBubbleStyle=ch.bubbleStyle?JSON.parse(JSON.stringify(ch.bubbleStyle)):null;
+    this._renderDesignBubbleStyle();
     const timeSection=document.getElementById('charDesignTimeSection');
+    const delSection=document.getElementById('charDesignDeleteSection');
     if(isNew){
       timeSection.style.display='none';
+      delSection.style.display='none';
     }else{
       timeSection.style.display='block';
+      delSection.style.display='block';
       document.getElementById('charDesignTime').textContent=ch.createTime?new Date(ch.createTime).toLocaleString():'—';
     }
     document.getElementById('charDesignPanel').classList.add('show');
+  },
+  // 独立气泡样式默认值：开启开关的一瞬间，用该人物所属方（我方/对方）当前的全局颜色打底，避免预览突然跳成黑色等意外颜色
+  _designDefaultBubbleStyle(){
+    const side=this._designState?this._designState.side:'me';
+    return{
+      type:'solid',
+      color1:side==='me'?this.s.myBubbleColor:this.s.otherBubbleColor,
+      color2:side==='me'?(this.s.myBubbleColor2||this.s.myBubbleColor):(this.s.otherBubbleColor2||this.s.otherBubbleColor),
+      textColor:side==='me'?(this.s.myTextColor||'#00ff41'):(this.s.otherTextColor||'#00ff41')
+    };
+  },
+  _updateDesignBubblePreview(style){
+    const r=resolveBubbleFill(style);
+    const el=document.getElementById('charDesignBubblePreview');
+    el.style.background=r.background;
+    el.style.color=r.color;
+    // 预览气泡不在.message-wrapper内，没有样式表提供的默认边框可回退，所以border为空时手动给一个和正式气泡一致的默认描边
+    el.style.border=r.border||'1px solid var(--bor)';
+    el.style.backdropFilter=r.backdropFilter;
+    el.style.webkitBackdropFilter=r.backdropFilter;
+  },
+  _renderDesignBubbleStyle(){
+    const st=this._designBubbleStyle;
+    const on=!!st;
+    document.getElementById('charDesignBubbleStyleSwitch').classList.toggle('active',on);
+    document.getElementById('charDesignBubbleStyleBody').style.display=on?'block':'none';
+    const eff=st||this._designDefaultBubbleStyle();
+    document.querySelectorAll('#charDesignFillTypeGrid .fill-type-option').forEach(o=>o.classList.toggle('active',o.dataset.fill===(eff.type||'solid')));
+    document.getElementById('charDesignColor2Row').style.display=(eff.type==='gradient')?'flex':'none';
+    document.getElementById('charDesignColor1').value=eff.color1;
+    document.getElementById('charDesignColor1Preview').style.background=eff.color1;
+    document.getElementById('charDesignColor2').value=eff.color2;
+    document.getElementById('charDesignColor2Preview').style.background=eff.color2;
+    document.getElementById('charDesignTextColor').value=eff.textColor;
+    document.getElementById('charDesignTextColorPreview').style.background=eff.textColor;
+    this._updateDesignBubblePreview(eff);
   },
   _designHasChange(){
     if(!this._designState)return false;
@@ -2173,7 +2817,34 @@ const App={
     return document.getElementById('charDesignName').value!==o.name
       ||document.getElementById('charDesignNote').value!==o.note
       ||document.getElementById('charDesignDesc').value!==o.desc
-      ||(this._designAvatar||'')!==(o.avatar||'');
+      ||(this._designAvatar||'')!==(o.avatar||'')
+      ||JSON.stringify(this._designBubbleStyle||null)!==o.bubbleStyle;
+  },
+  deleteChar(charId,side){
+    const arr=side==='me'?this.myChars:this.otherChars;
+    const ch=arr.find(c=>c.id===charId);
+    if(!ch){showToast('人物不存在');return}
+    // 至少保留一个人物
+    if(arr.length<=1){showToast('每一方至少需要保留一个人物');return}
+    showConfirm('删除人物「'+(ch.name||'未命名')+'」？\n该人物已发送的消息不受影响。',()=>{
+      const idx=arr.findIndex(c=>c.id===charId);
+      if(idx===-1)return;
+      arr.splice(idx,1);
+      // 如果删的是当前选中人物，切回该方第一个
+      if(this.currentCharId===charId){
+        this.currentCharId=arr[0].id;
+        this.sender=side;
+      }
+      this.saveChars();
+      this.renderCharList();
+      this.updateSenderButtons();
+      // 如果编辑页正开着这个人物，关掉
+      if(this._designState&&this._designState.charId===charId){
+        this._designState=null;
+        document.getElementById('charDesignPanel').classList.remove('show');
+      }
+      showToast('人物已删除');
+    },true);
   },
   saveCharDesign(){
     if(!this._designState)return;
@@ -2184,6 +2855,7 @@ const App={
     ch.note=document.getElementById('charDesignNote').value.trim();
     ch.desc=document.getElementById('charDesignDesc').value.trim();
     ch.avatar=this._designAvatar||'';
+    ch.bubbleStyle=this._designBubbleStyle?JSON.parse(JSON.stringify(this._designBubbleStyle)):null;
     if(isNew){
       const arr=side==='me'?this.myChars:this.otherChars;
       arr.push(ch);
@@ -2191,6 +2863,7 @@ const App={
     this.saveChars();
     this.renderCharList();
     this.updateSenderButtons();
+    this.applyColors();// 气泡样式覆盖可能已变化，重新渲染当前聊天里该人物已发出的气泡
     this._designState=null;
     document.getElementById('charDesignPanel').classList.remove('show');
     showToast(isNew?'角色已添加':'角色已保存');
@@ -2334,14 +3007,14 @@ const App={
 
   saveCurrentAppearPreset(name){
     const data={};
-    const keys=['theme','bubbleShape','bubbleSize','myBubbleColor','otherBubbleColor','myTextColor','otherTextColor','skin','msgAnim'];
+    const keys=['theme','themeFollowSystem','bubbleShape','bubbleSize','bubbleFillType','myBubbleColor','otherBubbleColor','myBubbleColor2','otherBubbleColor2','myTextColor','otherTextColor','skin','msgAnim','customCssEnabled','customCssCode'];
     keys.forEach(k=>data[k]=this.s[k]);
     Presets.saveAppearPreset(name,data);
     this.renderAppearPresets();
     showToast('外观预设已保存');
   },
   async loadAppearPreset(data){
-    const keys=['theme','bubbleShape','bubbleSize','myBubbleColor','otherBubbleColor','myTextColor','otherTextColor','skin','msgAnim'];
+    const keys=['theme','themeFollowSystem','bubbleShape','bubbleSize','bubbleFillType','myBubbleColor','otherBubbleColor','myBubbleColor2','otherBubbleColor2','myTextColor','otherTextColor','skin','msgAnim','customCssEnabled','customCssCode'];
     for(const k of keys){
       if(data[k]!==undefined){
         await this.saveS(k,data[k]);
@@ -2351,6 +3024,41 @@ const App={
     this.allLoaded=false;
     await this.render();
     showToast('外观预设已加载');
+  },
+
+  saveCurrentCssPreset(name){
+    const data={customCssCode:this.s.customCssCode||''};
+    Presets.saveCssPreset(name,data);
+    this.renderCssPresets();
+    showToast('CSS预设已保存');
+  },
+  loadCssPreset(data){
+    // 只涉及CSS文本和样式注入，不影响消息数据，走applyCustomCss()局部刷新即可，
+    // 无需像loadAppearPreset那样allLoaded=false+完整render()
+    const code=data.customCssCode||'';
+    document.getElementById('customCssTextarea').value=code;
+    this.s.customCssCode=code;
+    this.saveS('customCssCode',code);
+    this.saveS('customCssEnabled',true);
+    document.getElementById('customCssSwitch').classList.add('active');
+    document.getElementById('customCssSection').classList.add('active');
+    this.applyCustomCss();
+    showToast('CSS预设已加载');
+  },
+  renderCssPresets(){
+    this._renderPresetChips('cssPresetList','cssPresetCount',Presets.getCssPresets(),
+      (p)=>{
+        const code=(p.data&&p.data.customCssCode)||'';
+        const applyIt=()=>this.loadCssPreset(p.data);
+        // 仅当当前已有代码、且与即将加载的预设不同时才需要确认覆盖；内容一致或当前为空则直接应用
+        if((this.s.customCssCode||'').trim()&&this.s.customCssCode.trim()!==code.trim()){
+          showConfirm(`加载CSS预设「${p.name}」？当前自定义CSS代码将被覆盖。`,applyIt);
+        }else{
+          applyIt();
+        }
+      },
+      (p)=>{showConfirm(`删除CSS预设「${p.name}」？`,()=>{Presets.deleteCssPreset(p.id);this.renderCssPresets();showToast('预设已删除')},true)}
+    );
   },
 
   async resetChars(){
@@ -2365,7 +3073,7 @@ const App={
   },
 
   async resetAppear(){
-    const defaults={theme:'black',bubbleShape:'round',bubbleSize:14,myBubbleColor:'#003300',otherBubbleColor:'#1a2a1a',myTextColor:'#00ff41',otherTextColor:'#00ff41',skin:'default',msgAnim:'default',bgImage:'',typewriter:false,twSpeed:50,fullscreen:false};
+    const defaults={theme:'black',themeFollowSystem:false,bubbleShape:'round',bubbleSize:14,bubbleFillType:'solid',myBubbleColor:'#003300',otherBubbleColor:'#1a2a1a',myBubbleColor2:'#00ff41',otherBubbleColor2:'#00ff41',myTextColor:'#00ff41',otherTextColor:'#00ff41',skin:'default',msgAnim:'default',bgImage:'',typewriter:false,twSpeed:50,fullscreen:false,customCssEnabled:false,customCssCode:''};
     for(const[k,v]of Object.entries(defaults)){
       await this.saveS(k,v);
     }
@@ -2373,6 +3081,36 @@ const App={
     this.allLoaded=false;
     await this.render();
     showToast('外观已恢复初始设置');
+  },
+
+  // ===== 主题跟随系统深色/浅色 =====
+  // 返回当前应实际生效的主题：开启"跟随系统"时按系统深色/浅色偏好在黑色/白色主题间自动切换，否则用手动选择的主题。
+  // 注意：跟随系统开启期间不会覆盖this.s.theme本身，因此关闭跟随系统后能准确恢复到之前手动选择的主题，不丢失用户的选择。
+  getEffectiveTheme(){
+    if(this.s.themeFollowSystem){
+      try{
+        return(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'black':'white';
+      }catch(e){return this.s.theme||'black'}// matchMedia异常时兜底为手动主题，不让页面因此报错
+    }
+    return this.s.theme||'black';
+  },
+  applyEffectiveTheme(){
+    const theme=this.getEffectiveTheme();
+    document.body.setAttribute('data-theme',theme);
+    document.querySelectorAll('.theme-option').forEach(e=>e.classList.toggle('active',e.dataset.theme===theme));
+  },
+
+  // ===== 自定义CSS =====
+  // 将用户编写的CSS注入到<head>末尾的<style>标签中：放在最后可保证选择器优先级相同的情况下自定义CSS生效。
+  // 关闭时清空内容而不是移除标签，避免频繁创建/销毁DOM节点。
+  applyCustomCss(){
+    let tag=document.getElementById('customCssStyleTag');
+    if(!tag){
+      tag=document.createElement('style');
+      tag.id='customCssStyleTag';
+      document.head.appendChild(tag);
+    }
+    tag.textContent=this.s.customCssEnabled?(this.s.customCssCode||''):'';
   },
 
   applyColorBg(){
@@ -2392,20 +3130,63 @@ const App={
   },
 
   applyShape(){
-    const sh=this.s.bubbleShape,r=sh==='square'?'4px':sh==='pill'?'20px':'12px',c=sh==='pill'?'6px':'4px';
-    document.querySelectorAll('.message-bubble').forEach(b=>{const w=b.closest('.message-wrapper');if(w&&w.classList.contains('center'))return;b.style.borderRadius=r;if(w&&w.classList.contains('left'))b.style.borderBottomLeftRadius=c;else if(w)b.style.borderBottomRightRadius=c});
+    const sh=this.s.bubbleShape;
+    document.body.classList.toggle('bubble-square',sh==='square');
+    // round（圆角）保持原有的“尾角略小”不对称处理；pill（圆润）四角同样更圆，但尾角改用一个不偏尖的中等圆角，
+    // 而非等比放大的999px——固定像素值不会随内容变长而失控，从根源上避免多行文字时气泡四角挤压/溢出文字的问题；
+    // square（方角）四角统一小圆角，方向感改由头像一侧的小三角来表达（见CSS的.bubble-square规则）
+    let r,c,uniform;
+    if(sh==='pill'){r='22px';c='10px';uniform=false}
+    else if(sh==='square'){r='4px';c='4px';uniform=true}
+    else{r='12px';c='4px';uniform=false}
+    document.querySelectorAll('.message-bubble').forEach(b=>{
+      const w=b.closest('.message-wrapper');
+      if(w&&w.classList.contains('center'))return;
+      b.style.borderRadius=r;
+      if(!uniform){
+        if(w&&w.classList.contains('left'))b.style.borderBottomLeftRadius=c;
+        else if(w)b.style.borderBottomRightRadius=c;
+      }
+    });
   },
 
   applyColors(){
-    document.querySelectorAll('.message-wrapper.right .message-bubble').forEach(b=>{b.style.background=this.s.myBubbleColor;b.style.color=this.s.myTextColor||'#00ff41'});
-    document.querySelectorAll('.message-wrapper.left .message-bubble').forEach(b=>{b.style.background=this.s.otherBubbleColor;b.style.color=this.s.otherTextColor||'#00ff41'});
-    document.querySelectorAll('.message-wrapper.center .message-bubble').forEach(b=>{b.style.background='transparent';b.style.color=''});
+    const s=this.s;
+    // 单个人物若设置了独立气泡样式（bubbleStyle），优先按该人物的样式渲染；否则回退到该方（我方/对方）的全局填充方式。
+    // 每条属性都显式赋值（包括border/backdropFilter在不需要时清成空字符串），避免切换样式类型后前一种类型的内联样式残留成脏状态。
+    const applySide=(bubbles,side)=>{
+      const fallbackStyle={
+        type:s.bubbleFillType||'solid',
+        color1:side==='me'?s.myBubbleColor:s.otherBubbleColor,
+        color2:side==='me'?(s.myBubbleColor2||s.myBubbleColor):(s.otherBubbleColor2||s.otherBubbleColor),
+        textColor:side==='me'?(s.myTextColor||'#00ff41'):(s.otherTextColor||'#00ff41')
+      };
+      bubbles.forEach(b=>{
+        const w=b.closest('.message-wrapper');
+        const charId=w&&w.dataset.charId;
+        const ch=charId?this.getCharById(charId):null;
+        const style=(ch&&ch.bubbleStyle)?ch.bubbleStyle:fallbackStyle;
+        const r=resolveBubbleFill(style);
+        b.style.background=r.background;
+        b.style.color=r.color;
+        b.style.border=r.border;
+        b.style.backdropFilter=r.backdropFilter;
+        b.style.webkitBackdropFilter=r.backdropFilter;
+        b.style.setProperty('--bubble-tail-color',r.tailColor); // 供方角气泡的小三角取色，保持与气泡背景一致
+      });
+    };
+    applySide(document.querySelectorAll('.message-wrapper.right .message-bubble'),'me');
+    applySide(document.querySelectorAll('.message-wrapper.left .message-bubble'),'other');
+    document.querySelectorAll('.message-wrapper.center .message-bubble').forEach(b=>{
+      b.style.background='transparent';b.style.color='';b.style.border='';b.style.backdropFilter='';b.style.webkitBackdropFilter='';
+    });
   },
 
   fmtTime(ts){const d=new Date(ts),p=n=>String(n).padStart(2,'0');return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())},
 
-  // ===== Undo =====
+  // ===== Undo / 编辑历史 =====
   pushUndo(action){
+    action.time=Date.now();
     this.undoStack.push(action);
     if(this.undoStack.length>this.MAX_UNDO)this.undoStack.shift();
     this.updateUndoUI();
@@ -2416,34 +3197,143 @@ const App={
     btn.classList.toggle('show',len>0);
     badge.textContent=len;
   },
+  // 执行单条撤销记录对应的数据库操作，返回{ok,msg}供调用方展示提示。
+  // 注意：不在这里pop/清理undoStack，由调用方根据执行结果决定是否移除，避免失败时丢失记录。
+  async _applyUndoAction(action){
+    if(action.type==='delete'){
+      const msg={sender:action.msg.sender,text:action.msg.text,timestamp:action.msg.timestamp};
+      if(action.msg.charId)msg.charId=action.msg.charId;
+      await DB.add(msg);
+      return{ok:true,msg:'已恢复消息'};
+    }
+    if(action.type==='deleteMany'){
+      for(const m of action.msgs){
+        const msg={sender:m.sender,text:m.text,timestamp:m.timestamp};
+        if(m.charId)msg.charId=m.charId;
+        await DB.add(msg);
+      }
+      return{ok:true,msg:`已恢复 ${action.msgs.length} 条消息`};
+    }
+    if(action.type==='edit'){
+      try{
+        await DB.update(action.id,action.oldText);
+        return{ok:true,msg:'已撤回编辑'};
+      }catch(e){
+        // 目标消息已被删除属于可预期的正常分支，不视为失败，仅提示用户
+        return{ok:true,msg:'该消息已被删除，无法撤回编辑'};
+      }
+    }
+    return{ok:false,msg:'未知的撤销类型'};
+  },
+  // 单步撤销：撤销栈顶（最近一次）操作
   async performUndo(){
     if(this.undoStack.length===0)return;
-    const action=this.undoStack.pop();
+    const action=this.undoStack[this.undoStack.length-1];
     try{
-      if(action.type==='delete'){
-        const msg={sender:action.msg.sender,text:action.msg.text,timestamp:action.msg.timestamp};
-        if(action.msg.charId)msg.charId=action.msg.charId;
-        await DB.add(msg);
-        showToast('已恢复消息');
-      }else if(action.type==='deleteMany'){
-        for(const m of action.msgs){
-          const msg={sender:m.sender,text:m.text,timestamp:m.timestamp};
-          if(m.charId)msg.charId=m.charId;
-          await DB.add(msg);
-        }
-        showToast(`已恢复 ${action.msgs.length} 条消息`);
-      }else if(action.type==='edit'){
-        try{
-          await DB.update(action.id,action.oldText);
-          showToast('已撤回编辑');
-        }catch(e){
-          showToast('该消息已被删除，无法撤回编辑');
-        }
-      }
-      this.allLoaded=false;
+      const result=await this._applyUndoAction(action);
+      this.undoStack.pop();
+      showToast(result.msg);
       await this.render();
-    }catch(e){showToast('撤回失败')}
+    }catch(e){
+      console.error('performUndo error:',e);
+      showToast('撤回失败');
+    }
     this.updateUndoUI();
+  },
+  // 长按撤回按钮打开的“编辑历史”面板
+  showUndoHistory(){
+    const input=document.getElementById('historySearchInput');
+    input.value='';
+    this.renderUndoHistoryList();
+    document.getElementById('historyDialog').classList.add('show');
+    setTimeout(()=>input.focus(),100);
+  },
+  closeUndoHistory(){
+    document.getElementById('historyDialog').classList.remove('show');
+  },
+  _undoActionMeta(action){
+    if(action.type==='delete'){
+      return{icon:'<i class="bi bi-trash"></i>',danger:true,title:'删除了一条消息',preview:action.msg?action.msg.text:''};
+    }
+    if(action.type==='deleteMany'){
+      const n=action.msgs?action.msgs.length:0;
+      return{icon:'<i class="bi bi-trash"></i>',danger:true,title:`删除了 ${n} 条消息`,preview:n?action.msgs[0].text:''};
+    }
+    if(action.type==='edit'){
+      return{icon:'<i class="bi bi-pencil"></i>',danger:false,title:'编辑了一条消息',preview:action.oldText||''};
+    }
+    return{icon:'<i class="bi bi-clock-history"></i>',danger:false,title:'未知操作',preview:''};
+  },
+  // 搜索匹配范围覆盖该条记录涉及的全部消息文本，而不仅仅是列表里截断展示的那一小段预览
+  // （比如批量删除的记录，被删的可能是第2、第3条，只搜第一条会漏掉）
+  _undoActionSearchText(action){
+    if(action.type==='delete')return action.msg?(action.msg.text||''):'';
+    if(action.type==='deleteMany')return action.msgs?action.msgs.map(m=>m.text||'').join('\n'):'';
+    if(action.type==='edit')return action.oldText||'';
+    return '';
+  },
+  renderUndoHistoryList(keyword){
+    const list=document.getElementById('historyList');
+    list.innerHTML='';
+    if(this.undoStack.length===0){
+      list.innerHTML='<div class="history-empty">暂无可撤销的操作</div>';
+      return;
+    }
+    const kw=(keyword||'').trim().toLowerCase();
+    let rendered=0;
+    // 最近的操作排在最上面，符合“查看历史”的直觉
+    for(let i=this.undoStack.length-1;i>=0;i--){
+      const action=this.undoStack[i];
+      if(kw&&!this._undoActionSearchText(action).toLowerCase().includes(kw))continue;
+      const meta=this._undoActionMeta(action);
+      const item=document.createElement('div');
+      item.className='history-item';
+      const timeStr=action.time?this.fmtTime(action.time):'';
+      const previewRaw=meta.preview?meta.preview.slice(0,24):'';
+      const previewText=previewRaw?this.escapeHtml(previewRaw):'';
+      item.innerHTML=
+        '<div class="history-item-icon'+(meta.danger?' danger':'')+'">'+meta.icon+'</div>'+
+        '<div class="history-item-info">'+
+          '<div class="history-item-title">'+this.escapeHtml(meta.title)+'</div>'+
+          (previewText?'<div class="history-item-preview">'+previewText+'</div>':'')+
+        '</div>'+
+        '<div class="history-item-time">'+timeStr+'</div>';
+      item.addEventListener('click',()=>this.rollbackToUndoIndex(i));
+      list.appendChild(item);
+      rendered++;
+    }
+    if(rendered===0){
+      list.innerHTML='<div class="history-empty">未找到匹配“'+this.escapeHtml(keyword)+'”的记录</div>';
+    }
+  },
+  // 回退到undoStack下标为stackIdx的那次操作（含该次），会连续撤销从栈顶到该下标的所有操作
+  rollbackToUndoIndex(stackIdx){
+    if(stackIdx<0||stackIdx>=this.undoStack.length)return;
+    const steps=this.undoStack.length-stackIdx;
+    const doRollback=async()=>{
+      let successCount=0,failed=false;
+      try{
+        for(let i=0;i<steps;i++){
+          const action=this.undoStack[this.undoStack.length-1];
+          await this._applyUndoAction(action);
+          this.undoStack.pop();
+          successCount++;
+        }
+      }catch(e){
+        console.error('rollback error:',e);
+        failed=true;
+      }
+      this.closeUndoHistory();
+      await this.render();
+      this.updateUndoUI();
+      if(failed)showToast(`已回滚 ${successCount}/${steps} 项，其余操作失败`);
+      else showToast(`已回滚 ${steps} 项操作`);
+    };
+    if(steps<=1){
+      doRollback();
+    }else{
+      showConfirm(`将撤销最近 ${steps} 项操作，回退到这个版本，是否继续？`,doRollback,true);
+    }
   },
 
   isFullscreenSupported(){
@@ -2550,81 +3440,247 @@ const App={
     });
   },
 
-  doSearch(keyword){
+  // 搜索需要覆盖整个对话历史，而不只是当前虚拟滚动窗口内渲染出的这一小段，
+  // 因此仍会在必要时一次性把全部消息数据载入msgWindow（纯数据操作，不产生DOM，不影响虚拟滚动性能）；
+  // 搜索结果只记录消息id，真正显示由jumpToSearchResult()按需渲染对应窗口
+  async doSearch(keyword){
+    const myToken=++this.searchToken;
     document.querySelectorAll('.message-bubble.highlight').forEach(b=>b.classList.remove('highlight'));
     this.searchResults=[];this.searchIdx=-1;
-    if(!keyword){document.getElementById('searchInfo').textContent='';return}
-    const bubbles=document.querySelectorAll('#chatMessages .message-bubble');
-    const kw=keyword.toLowerCase();
-    bubbles.forEach(b=>{if(b.textContent.toLowerCase().includes(kw)){this.searchResults.push(b);b.classList.add('highlight')}});
     const info=document.getElementById('searchInfo');
-    if(this.searchResults.length===0){info.textContent='无结果'}
-    else{this.searchIdx=0;this.searchResults[0].scrollIntoView({behavior:'smooth',block:'center'});info.textContent='1/'+this.searchResults.length}
+    if(!keyword){info.textContent='';return}
+    try{
+      if(!this.allLoaded){
+        const allMsgs=await DB.getAll();
+        if(myToken!==this.searchToken)return; // 期间又发起了新的搜索，丢弃这次过期的结果
+        allMsgs.sort((a,b)=>a.timestamp-b.timestamp);
+        this.msgWindow=allMsgs;
+        this.allLoaded=true;
+      }
+    }catch(e){
+      console.error('doSearch load error:',e);
+      if(myToken===this.searchToken)info.textContent='加载失败';
+      return;
+    }
+    if(myToken!==this.searchToken)return;
+    const kw=keyword.toLowerCase();
+    this.searchResults=this.msgWindow.filter(m=>m.text&&m.text.toLowerCase().includes(kw)).map(m=>m.id);
+    if(this.searchResults.length===0){info.textContent='无结果';return}
+    this.searchIdx=0;
+    info.textContent='1/'+this.searchResults.length;
+    this.jumpToSearchResult();
   },
   navSearch(dir){
     if(this.searchResults.length===0)return;
     this.searchIdx=(this.searchIdx+dir+this.searchResults.length)%this.searchResults.length;
-    this.searchResults[this.searchIdx].scrollIntoView({behavior:'smooth',block:'center'});
     document.getElementById('searchInfo').textContent=(this.searchIdx+1)+'/'+this.searchResults.length;
+    this.jumpToSearchResult();
+  },
+  // 确保搜索命中的消息被渲染进当前虚拟滚动窗口，再滚动到其可视位置
+  jumpToSearchResult(){
+    if(this.searchIdx<0||this.searchIdx>=this.searchResults.length)return;
+    const id=this.searchResults[this.searchIdx];
+    const idx=this.msgWindow.findIndex(m=>m.id===id);
+    if(idx===-1)return;
+    this._rebuildWindow({targetIdx:idx});
+    const el=document.querySelector(`#chatMessages .message-wrapper[data-id="${id}"] .message-bubble`);
+    if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
   },
 
-  // ===== 渲染 =====
-  async render(){
+  // ===== 虚拟滚动核心 =====
+  // 读取“可视区域条数”设置并夹紧到合法范围[20,100]，未设置或非法值时回退为40
+  _vCount(){
+    const v=parseInt(this.s.vScrollCount,10);
+    if(!v||isNaN(v))return 40;
+    return Math.min(100,Math.max(20,v));
+  },
+  _dateStr(ts){
+    const d=new Date(ts);
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  },
+  // 将msgWindow[vStart,vEnd)渲染为真实DOM，其余部分用spacer占位；不处理滚动位置，由调用方负责
+  _renderSlice(vStart,vEnd){
     const c=document.getElementById('chatMessages');
     c.innerHTML='';
-    this.loadedCount=0;
-    this.allLoaded=false;
-    this.totalCount=await DB.count();
-    const{messages,total,hasMore}=await DB.getPage(0,this.PAGE_SIZE);
-    this.loadedCount=messages.length;
-    this.allLoaded=!hasMore;
-    let lastDate='';
-    messages.forEach(m=>{
-      const d=new Date(m.timestamp);
-      const dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-      if(dateStr!==lastDate){
-        lastDate=dateStr;
+    if(vStart>0){
+      const top=document.createElement('div');
+      top.id='vTopSpacer';top.className='v-spacer';
+      top.style.height=Math.round(vStart*this.avgRowHeight)+'px';
+      c.appendChild(top);
+    }
+    let lastDate=vStart>0?this._dateStr(this.msgWindow[vStart-1].timestamp):'';
+    for(let i=vStart;i<vEnd;i++){
+      const m=this.msgWindow[i];
+      const ds=this._dateStr(m.timestamp);
+      if(ds!==lastDate){
+        lastDate=ds;
         const div=document.createElement('div');div.className='date-divider';
-        div.innerHTML='<span>'+dateStr+'</span>';c.appendChild(div);
+        div.innerHTML='<span>'+ds+'</span>';c.appendChild(div);
       }
       c.appendChild(this.createEl(m));
+    }
+    if(vEnd<this.msgWindow.length){
+      const bottom=document.createElement('div');
+      bottom.id='vBottomSpacer';bottom.className='v-spacer';
+      bottom.style.height=Math.round((this.msgWindow.length-vEnd)*this.avgRowHeight)+'px';
+      c.appendChild(bottom);
+    }
+    this.vStart=vStart;this.vEnd=vEnd;
+    this.applyShape();this.applyColors();
+    this._reapplySearchHighlight();
+    this._updateAvgRowHeight(vEnd-vStart);
+  },
+  // 根据已渲染内容的真实高度修正平均行高估算值（指数滑动平均，避免单次异常批次造成剧烈波动）
+  _updateAvgRowHeight(rowCount){
+    if(rowCount<=0)return;
+    const c=document.getElementById('chatMessages');
+    const topEl=document.getElementById('vTopSpacer');
+    const bottomEl=document.getElementById('vBottomSpacer');
+    const topH=topEl?topEl.offsetHeight:0;
+    const bottomH=bottomEl?bottomEl.offsetHeight:0;
+    const contentH=c.scrollHeight-topH-bottomH;
+    if(contentH>0){
+      const measured=contentH/rowCount;
+      this.avgRowHeight=this.avgRowHeight?Math.round(this.avgRowHeight*0.6+measured*0.4):Math.round(measured);
+      if(this.avgRowHeight<20)this.avgRowHeight=20;
+    }
+  },
+  // 搜索高亮只能作用于当前实际渲染的气泡，每次窗口重建后需要重新应用
+  _reapplySearchHighlight(){
+    if(!this.searchResults||this.searchResults.length===0)return;
+    const bar=document.getElementById('searchBar');
+    if(!bar||!bar.classList.contains('show'))return;
+    const idSet=new Set(this.searchResults);
+    document.querySelectorAll('#chatMessages .message-wrapper[data-id]').forEach(w=>{
+      const id=parseInt(w.dataset.id);
+      const bubble=w.querySelector('.message-bubble');
+      if(bubble)bubble.classList.toggle('highlight',idSet.has(id));
     });
-    this.applyShape();this.applyColors();this.scrollBottom();
+  },
+  // 单条消息增删后，若未触发整窗重建，直接同步spacer高度/有无，保持滚动条比例大致准确
+  _syncSpacers(){
+    const c=document.getElementById('chatMessages');
+    let top=document.getElementById('vTopSpacer');
+    if(this.vStart>0){
+      const h=Math.round(this.vStart*this.avgRowHeight);
+      if(!top){top=document.createElement('div');top.id='vTopSpacer';top.className='v-spacer';c.insertBefore(top,c.firstChild)}
+      top.style.height=h+'px';
+    }else if(top){top.remove()}
+    let bottom=document.getElementById('vBottomSpacer');
+    if(this.vEnd<this.msgWindow.length){
+      const h=Math.round((this.msgWindow.length-this.vEnd)*this.avgRowHeight);
+      if(!bottom){bottom=document.createElement('div');bottom.id='vBottomSpacer';bottom.className='v-spacer';c.appendChild(bottom)}
+      bottom.style.height=h+'px';
+    }else if(bottom){bottom.remove()}
+  },
+  // 重新计算渲染窗口并渲染。
+  // opts.targetIdx: 以msgWindow中某个下标为中心渲染（用于搜索跳转/历史回滚定位）
+  // opts.resetToBottom: 渲染最新一批（初始加载/整体重置），不处理滚动位置
+  // 默认（opts.keepScroll）: 以当前可视区域顶部附近的消息为锚点重建，并精确复原滚动位置，避免跳动
+  _rebuildWindow(opts={}){
+    const a=document.getElementById('chatArea');
+    const vc=this._vCount();
+    let vStart,vEnd;
+
+    if(opts.targetIdx!==undefined){
+      const half=Math.floor(vc/2);
+      vStart=Math.max(0,opts.targetIdx-half);
+      vEnd=Math.min(this.msgWindow.length,vStart+vc);
+      vStart=Math.max(0,vEnd-vc);
+      this._renderSlice(vStart,vEnd);
+      return;
+    }
+
+    if(opts.resetToBottom){
+      vEnd=this.msgWindow.length;
+      vStart=Math.max(0,vEnd-vc);
+      this._renderSlice(vStart,vEnd);
+      return;
+    }
+
+    // keepScroll：找到当前视口顶部附近的消息作为锚点
+    let anchorId,anchorDelta=0;
+    const rows=document.querySelectorAll('#chatMessages .message-wrapper[data-id]');
+    let anchorEl=null;
+    rows.forEach(r=>{if(r.offsetTop<=a.scrollTop)anchorEl=r});
+    if(!anchorEl&&rows.length>0)anchorEl=rows[0];
+    if(anchorEl){
+      anchorId=parseInt(anchorEl.dataset.id);
+      anchorDelta=a.scrollTop-anchorEl.offsetTop;
+    }
+
+    let anchorIdx=anchorId!==undefined?this.msgWindow.findIndex(m=>m.id===anchorId):-1;
+    if(anchorIdx===-1)anchorIdx=this.vStart;
+
+    const half=Math.floor(vc/2);
+    vStart=Math.max(0,anchorIdx-half);
+    vEnd=Math.min(this.msgWindow.length,vStart+vc);
+    vStart=Math.max(0,vEnd-vc);
+
+    this._renderSlice(vStart,vEnd);
+
+    if(anchorId!==undefined){
+      const newEl=document.querySelector(`#chatMessages .message-wrapper[data-id="${anchorId}"]`);
+      if(newEl){
+        const target=newEl.offsetTop+anchorDelta;
+        a.scrollTop=Math.max(0,Math.min(target,a.scrollHeight-a.clientHeight));
+      }
+    }
+  },
+  // 滚动到虚拟窗口边缘附近时，触发窗口平移（节流：每帧最多检查一次）
+  _checkVirtualShift(){
+    if(this._vShiftScheduled)return;
+    this._vShiftScheduled=true;
+    requestAnimationFrame(()=>{
+      this._vShiftScheduled=false;
+      this._doCheckVirtualShift();
+    });
+  },
+  _doCheckVirtualShift(){
+    if(this.isLoadingMore)return; // 避免与loadMore的DOM变更相互干扰
+    const a=document.getElementById('chatArea');
+    const topEl=document.getElementById('vTopSpacer');
+    const bottomEl=document.getElementById('vBottomSpacer');
+    const topH=topEl?topEl.offsetHeight:0;
+    const bottomTop=bottomEl?bottomEl.offsetTop:a.scrollHeight;
+    const margin=a.clientHeight||400;
+    const distTop=a.scrollTop-topH;
+    const distBottom=bottomTop-(a.scrollTop+a.clientHeight);
+    if(this.vStart>0&&distTop<margin){
+      this._rebuildWindow({keepScroll:true});
+    }else if(this.vEnd<this.msgWindow.length&&distBottom<margin){
+      this._rebuildWindow({keepScroll:true});
+    }
   },
 
+  // 整体重置：重新从数据库加载最新一批消息并渲染到底部（初始加载、增删改后的整体刷新等场景使用）
+  async render(){
+    this.vStart=0;this.vEnd=0;
+    this.allLoaded=false;
+    this.totalCount=await DB.count();
+    const vc=this._vCount();
+    const initialFetch=Math.max(this.PAGE_SIZE,vc);
+    const{messages,hasMore}=await DB.getPage(0,initialFetch);
+    this.msgWindow=messages;
+    this.allLoaded=!hasMore;
+    this._rebuildWindow({resetToBottom:true});
+    this.scrollBottom();
+  },
+
+  // 向上翻页加载更早的历史消息（数据层分页，仍沿用原有PAGE_SIZE批量拉取），加载后仅按需渲染窗口而非整批插入DOM
   async loadMore(){
     if(this.allLoaded||this.isLoadingMore)return;
     this.isLoadingMore=true;
     const indicator=document.getElementById('loadMoreIndicator');
     indicator.style.display='block';
     try{
-      const chatArea=document.getElementById('chatArea');
-      const oldScrollHeight=chatArea.scrollHeight;
-      const{messages,total,hasMore}=await DB.getPage(this.loadedCount,this.PAGE_SIZE);
-      if(messages.length===0){this.allLoaded=true;indicator.style.display='none';this.isLoadingMore=false;return}
-      this.loadedCount+=messages.length;
+      const{messages,hasMore}=await DB.getPage(this.msgWindow.length,this.PAGE_SIZE);
+      if(messages.length===0){this.allLoaded=true;return}
+      this.msgWindow=messages.concat(this.msgWindow);
+      this.vStart+=messages.length;
+      this.vEnd+=messages.length;
       this.allLoaded=!hasMore;
-      const c=document.getElementById('chatMessages');
-      const firstChild=c.firstChild;
-      const fragment=document.createDocumentFragment();
-      let lastDate='';
-      messages.forEach(m=>{
-        const d=new Date(m.timestamp);
-        const dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-        if(dateStr!==lastDate){
-          lastDate=dateStr;
-          const div=document.createElement('div');div.className='date-divider';
-          div.innerHTML='<span>'+dateStr+'</span>';fragment.appendChild(div);
-        }
-        const el=this.createEl(m);
-        el.style.animation='none';
-        fragment.appendChild(el);
-      });
-      c.insertBefore(fragment,firstChild);
-      this.removeDuplicateDateDividers();
-      this.applyShape();this.applyColors();
-      const newScrollHeight=chatArea.scrollHeight;
-      chatArea.scrollTop=newScrollHeight-oldScrollHeight;
+      this._rebuildWindow({keepScroll:true});
       if(this.allLoaded){showToast('已加载全部消息')}
     }catch(e){
       console.error('loadMore error:',e);
@@ -2635,16 +3691,6 @@ const App={
     }
   },
 
-  removeDuplicateDateDividers(){
-    const c=document.getElementById('chatMessages');
-    const dividers=c.querySelectorAll('.date-divider');
-    let lastText='';
-    dividers.forEach(d=>{
-      const text=d.textContent.trim();
-      if(text===lastText){d.remove()}
-      else{lastText=text}
-    });
-  },
   cleanEmptyDividers(){
     const c=document.getElementById('chatMessages');
     const dividers=c.querySelectorAll('.date-divider');
@@ -2657,28 +3703,6 @@ const App={
       }
       if(!hasMsg)d.remove();
     });
-  },
-
-  async loadAll(){
-    const c=document.getElementById('chatMessages');c.innerHTML='';
-    const allMsgs=await DB.getAll();
-    allMsgs.sort((a,b)=>a.timestamp-b.timestamp);
-    let lastDate='';
-    allMsgs.forEach(m=>{
-      const d=new Date(m.timestamp);
-      const dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-      if(dateStr!==lastDate){
-        lastDate=dateStr;
-        const div=document.createElement('div');div.className='date-divider';
-        div.innerHTML='<span>'+dateStr+'</span>';c.appendChild(div);
-      }
-      c.appendChild(this.createEl(m));
-    });
-    this.applyShape();this.applyColors();
-    this.allLoaded=true;
-    this.loadedCount=allMsgs.length;
-    this.totalCount=allMsgs.length;
-    showToast('已加载所有消息');
   },
 
   // 根据消息数据决定显示在左边还是右边
@@ -2718,6 +3742,7 @@ const App={
     w.className='message-wrapper '+side+(isM?' selectable':'');
     w.dataset.anim=this.s.msgAnim||'default';
     w.dataset.id=msg.id;
+    w.dataset.charId=msg.charId||''; // 供applyColors()按人物id查找是否有独立气泡样式覆盖
     if(isM&&this.selectedIds.has(msg.id))w.classList.add('selected');
 
     const sender=document.createElement('div');sender.className='message-sender';
@@ -2777,6 +3802,7 @@ const App={
 
   // ===== 右键菜单 =====
   showCtx(msg,x,y){
+    if(document.getElementById('editDialog').classList.contains('show')||document.getElementById('confirmDialog').classList.contains('show')){return}
     this.hideCtx();const menu=document.getElementById('contextMenu');menu.innerHTML='';
     const items=[
       {icon:'<i class="bi bi-clipboard"></i>',text:'复制',fn:()=>{
@@ -2789,12 +3815,31 @@ const App={
       {icon:'<i class="bi bi-trash"></i>',text:'删除',danger:true,fn:()=>{
         this.hideCtx();
         showConfirm('确定删除这条消息？',async()=>{
-          const original=await DB.getById(msg.id);
-          if(original)this.pushUndo({type:'delete',msg:{sender:original.sender,text:original.text,timestamp:original.timestamp,charId:original.charId||null}});
-          await DB.del(msg.id);
-          const el=document.querySelector(`.message-wrapper[data-id="${msg.id}"]`);
-          if(el){el.style.transition='all .25s';el.style.opacity='0';el.style.transform='scale(.8)';setTimeout(()=>{el.remove();App.cleanEmptyDividers()},260)}
-          showToast('已删除');
+          try{
+            const original=await DB.getById(msg.id);
+            await DB.del(msg.id);
+            // 撤销记录必须在删除真正成功后才压栈，否则删除失败时会留下一条“凭空”的撤销记录，
+            // 之后点撤销会把消息重复插入一份
+            if(original)this.pushUndo({type:'delete',msg:{sender:original.sender,text:original.text,timestamp:original.timestamp,charId:original.charId||null}});
+            const idx=this.msgWindow.findIndex(m=>m.id===msg.id);
+            if(idx!==-1){
+              this.msgWindow.splice(idx,1);
+              if(idx<this.vStart){this.vStart--;this.vEnd--}
+              else if(idx<this.vEnd){this.vEnd--}
+            }
+            this.totalCount=Math.max(0,this.totalCount-1);
+            const el=document.querySelector(`.message-wrapper[data-id="${msg.id}"]`);
+            if(el){
+              el.style.transition='all .25s';el.style.opacity='0';el.style.transform='scale(.8)';
+              setTimeout(()=>{el.remove();this.cleanEmptyDividers();this._syncSpacers()},260);
+            }else{
+              this._syncSpacers();
+            }
+            showToast('已删除');
+          }catch(e){
+            console.error('delete message error:',e);
+            showToast('删除失败');
+          }
         },true);
       }},
       {icon:'<i class="bi bi-arrow-return-right"></i>',text:'在此后插入',fn:()=>{this.hideCtx();this.enterInsertMode(msg)}},
@@ -2846,13 +3891,23 @@ const App={
     const onC=()=>clean();
     const onS=async()=>{
       const nt=ta.value.trim();if(!nt){showToast('消息不能为空');return}
-      this.pushUndo({type:'edit',id:msg.id,oldText:msg.text});
+      if(sBtn.disabled)return; // 防止DB写入完成前重复点击保存
+      const oldText=msg.text;
+      sBtn.disabled=true;
       try{
-        await DB.update(msg.id,nt);msg.text=nt;
+        await DB.update(msg.id,nt);
+        // 同理，撤销记录在更新成功后才压栈
+        this.pushUndo({type:'edit',id:msg.id,oldText});
+        msg.text=nt; // msg与msgWindow中的对应元素是同一引用，这里同时更新了内存中的数据
         const el=document.querySelector(`.message-wrapper[data-id="${msg.id}"] .message-bubble`);
         if(el){el.textContent=nt;el.style.animation='none';void el.offsetHeight;el.style.animation='msgIn .3s ease-out'}
         clean();showToast('消息已更新');
-      }catch{showToast('更新失败')}
+      }catch(e){
+        console.error('edit message error:',e);
+        showToast('更新失败');
+      }finally{
+        sBtn.disabled=false;
+      }
     };
     cBtn.addEventListener('click',onC);sBtn.addEventListener('click',onS);
     this._editClean=clean;
@@ -2860,6 +3915,7 @@ const App={
 
   // ===== 多选 =====
   enterMulti(initId){
+    this.exitInsertMode();
     this.multiMode=true;this.selectedIds.clear();
     if(initId!==undefined)this.selectedIds.add(initId);
     document.getElementById('pagerContainer').classList.add('multi-mode');
@@ -2875,126 +3931,282 @@ const App={
     this.render();
   },
   updateMultiInfo(){document.getElementById('multiSelectInfo').textContent='已选 '+this.selectedIds.size+' 条'},
+  // 进入多选模式时需要“全选”能覆盖整个对话，因此这里仍然一次性把全部消息加载进内存（msgWindow）；
+  // 但渲染仍然走虚拟滚动窗口，不会把全部消息一次性变成DOM节点
   async refreshMulti(){
-    const c=document.getElementById('chatMessages');
-    c.innerHTML='';
-    const allMsgs=await DB.getAll();
-    allMsgs.sort((a,b)=>a.timestamp-b.timestamp);
-    let lastDate='';
-    allMsgs.forEach(m=>{
-      const d=new Date(m.timestamp);
-      const dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-      if(dateStr!==lastDate){
-        lastDate=dateStr;
-        const div=document.createElement('div');div.className='date-divider';
-        div.innerHTML='<span>'+dateStr+'</span>';c.appendChild(div);
-      }
-      c.appendChild(this.createEl(m));
-    });
-    this.applyShape();this.applyColors();this.updateMultiInfo();
-    this.allLoaded=true;
-    this.loadedCount=allMsgs.length;
-    this.totalCount=allMsgs.length;
+    try{
+      const allMsgs=await DB.getAll();
+      allMsgs.sort((a,b)=>a.timestamp-b.timestamp);
+      this.msgWindow=allMsgs;
+      this.allLoaded=true;
+      this.totalCount=allMsgs.length;
+      this._rebuildWindow({keepScroll:true});
+    }catch(e){
+      console.error('refreshMulti error:',e);
+      showToast('加载失败');
+    }
+    this.updateMultiInfo();
   },
 
   // ===== 发送 =====
   async sendMessage(){
     const inp=document.getElementById('msgInput'),text=inp.value.trim();if(!text)return;
-    let ts;
-    const timeToggle=document.getElementById('timeToggle');
-    if(timeToggle.classList.contains('active')){
-      const cv=document.getElementById('customTimeInput').value;
-      ts=cv?new Date(cv).getTime():Date.now();
-      if(isNaN(ts))ts=Date.now();
-    }else{ts=Date.now()}
-
-    // 确定sender和charId
-    let senderValue=this.sender;
-    let charId=null;
-    if(senderValue==='system'){
-      senderValue='system';
-      charId=null;
-    }else{
-      charId=this.currentCharId;
-      senderValue=this.getCharSide(charId);
-    }
-
-    const isInsert=this.insertAfterId!==null;
-
-    if(isInsert){
-      try{
-        const allMsgs=await DB.getAll();
-        allMsgs.sort((a,b)=>a.timestamp-b.timestamp);
-        const targetIdx=allMsgs.findIndex(m=>m.id===this.insertAfterId);
-        if(targetIdx===-1){
-          showToast('目标消息已不存在');
-          this.exitInsertMode();
-          return;
-        }
-        const targetMsg=allMsgs[targetIdx];
-        const nextMsg=allMsgs[targetIdx+1];
-        if(!timeToggle.classList.contains('active')){
-          if(nextMsg){
-            ts=Math.floor((targetMsg.timestamp+nextMsg.timestamp)/2);
-          }else{
-            ts=targetMsg.timestamp+1000;
-          }
-        }
-        const msg={sender:senderValue,text,timestamp:ts};
-        if(charId)msg.charId=charId;
-        if(this.s.fixName&&charId){msg.fixedName=this.getCharName(charId);msg.fixedNote=this.getCharNote(charId)}
-        await DB.add(msg);
-        inp.value='';inp.style.height='auto';
-        this.exitInsertMode();
-        this.allLoaded=false;
-        await this.render();
-        DB.autoBackup();
-        showToast('消息已插入');
-      }catch(e){
-        console.error('insert error:',e);
-        showToast('插入失败');
-      }
-      return;
-    }
-
-    const msg={sender:senderValue,text,timestamp:ts};
-    if(charId)msg.charId=charId;
-    if(this.s.fixName&&charId){msg.fixedName=this.getCharName(charId);msg.fixedNote=this.getCharNote(charId)}
-    let id;
+    // 防止DB写入尚未完成前连续点击发送/连按回车，导致同一条消息被重复插入两份
+    if(this._sending)return;
+    this._sending=true;
+    const sendBtn=document.getElementById('sendBtn');
+    sendBtn.disabled=true;
     try{
-      id=await DB.add(msg);
-    }catch(e){
-      showToast('发送失败');return;
+      let ts;
+      const timeToggle=document.getElementById('timeToggle');
+      if(timeToggle.classList.contains('active')){
+        const cv=document.getElementById('customTimeInput').value;
+        ts=cv?new Date(cv).getTime():Date.now();
+        if(isNaN(ts))ts=Date.now();
+      }else{ts=Date.now()}
+
+      // 确定sender和charId
+      let senderValue=this.sender;
+      let charId=null;
+      if(senderValue==='system'){
+        senderValue='system';
+        charId=null;
+      }else{
+        charId=this.currentCharId;
+        senderValue=this.getCharSide(charId);
+      }
+
+      const isInsert=this.insertAfterId!==null;
+
+      if(isInsert){
+        try{
+          const allMsgs=await DB.getAll();
+          allMsgs.sort((a,b)=>a.timestamp-b.timestamp);
+          const targetIdx=allMsgs.findIndex(m=>m.id===this.insertAfterId);
+          if(targetIdx===-1){
+            showToast('目标消息已不存在');
+            this.exitInsertMode();
+            return;
+          }
+          const targetMsg=allMsgs[targetIdx];
+          const nextMsg=allMsgs[targetIdx+1];
+          if(!timeToggle.classList.contains('active')){
+            if(nextMsg){
+              ts=Math.floor((targetMsg.timestamp+nextMsg.timestamp)/2);
+            }else{
+              ts=targetMsg.timestamp+1000;
+            }
+          }
+          const msg={sender:senderValue,text,timestamp:ts};
+          if(charId)msg.charId=charId;
+          if(this.s.fixName&&charId){msg.fixedName=this.getCharName(charId);msg.fixedNote=this.getCharNote(charId)}
+          await DB.add(msg);
+          inp.value='';inp.style.height='auto';
+          this.exitInsertMode();
+          this.allLoaded=false;
+          await this.render();
+          DB.autoBackup();
+          showToast('消息已插入');
+        }catch(e){
+          console.error('insert error:',e);
+          showToast('插入失败');
+        }
+        return;
+      }
+
+      const msg={sender:senderValue,text,timestamp:ts};
+      if(charId)msg.charId=charId;
+      if(this.s.fixName&&charId){msg.fixedName=this.getCharName(charId);msg.fixedNote=this.getCharNote(charId)}
+      let id;
+      try{
+        id=await DB.add(msg);
+      }catch(e){
+        showToast('发送失败');return;
+      }
+      msg.id=id;
+      // 发送前虚拟窗口是否已经渲染到最新一条：只有这种情况下才直接把新消息追加为真实DOM（保留打字机效果），
+      // 否则说明用户正在往上翻看历史，新消息只计入数据、更新底部spacer，等用户滚回底部时再自然渲染出来
+      const wasAtBottom=this.vEnd>=this.msgWindow.length;
+      this.msgWindow.push(msg);
+      this.totalCount++;
+      inp.value='';inp.style.height='auto';
+      if(wasAtBottom){
+        const c=document.getElementById('chatMessages');
+        const newDateStr=this._dateStr(ts);
+        let needDivider=true;
+        const allDividers=c.querySelectorAll('.date-divider span');
+        for(let i=0;i<allDividers.length;i++){
+          if(allDividers[i].textContent.trim()===newDateStr){needDivider=false;break}
+        }
+        if(needDivider){
+          const div=document.createElement('div');div.className='date-divider';
+          div.innerHTML='<span>'+newDateStr+'</span>';c.appendChild(div);
+        }
+        const el=this.createEl(msg);c.appendChild(el);
+        this.vEnd=this.msgWindow.length;
+        this.applyShape();this.applyColors();
+        if(this.s.typewriter){
+          const bubble=el.querySelector('.message-bubble');
+          await this.typewriterEffect(bubble,text,this.s.twSpeed);
+        }
+      }else{
+        this._syncSpacers();
+      }
+      this.scrollBottom();
+      DB.autoBackup();
+      document.getElementById('msgInput').focus();
+    }finally{
+      this._sending=false;
+      sendBtn.disabled=false;
     }
-    msg.id=id;
-    const c=document.getElementById('chatMessages');
-    this.loadedCount++;
-    this.totalCount++;
-    const newDate=new Date(ts);
-    const newDateStr=newDate.getFullYear()+'-'+String(newDate.getMonth()+1).padStart(2,'0')+'-'+String(newDate.getDate()).padStart(2,'0');
-    let needDivider=true;
-    const allDividers=c.querySelectorAll('.date-divider span');
-    for(let i=0;i<allDividers.length;i++){
-      if(allDividers[i].textContent.trim()===newDateStr){needDivider=false;break}
-    }
-    if(needDivider){
-      const div=document.createElement('div');div.className='date-divider';
-      div.innerHTML='<span>'+newDateStr+'</span>';c.appendChild(div);
-    }
-    const el=this.createEl(msg);c.appendChild(el);
-    this.applyShape();this.applyColors();
-    inp.value='';inp.style.height='auto';
-    if(this.s.typewriter){
-      const bubble=el.querySelector('.message-bubble');
-      await this.typewriterEffect(bubble,text,this.s.twSpeed);
-    }
-    this.scrollBottom();
-    DB.autoBackup();
-    document.getElementById('msgInput').focus();
   },
 
   scrollBottom(force){if(this.s.autoScroll===false&&!force)return;const a=document.getElementById('chatArea');requestAnimationFrame(()=>{a.scrollTop=a.scrollHeight})},
   updateTime(){const n=new Date(),p=v=>String(v).padStart(2,'0');document.getElementById('timeDisplay').textContent=p(n.getHours())+':'+p(n.getMinutes())},
+
+  _fmtBytes(bytes){
+    if(bytes<=0)return '0 B';
+    const units=['B','KB','MB','GB'];
+    let i=0,v=bytes;
+    while(v>=1024&&i<units.length-1){v/=1024;i++}
+    return v.toFixed(v<10&&i>0?1:0)+' '+units[i];
+  },
+  _strBytes(str){
+    if(!str)return 0;
+    // 估算：用 Blob 计算真实字节数，兼容多字节字符
+    try{return new Blob([str]).size}catch(e){return str.length*2}
+  },
+  updateBackupTime(){
+    const el=document.getElementById('dataBackupTime');
+    if(!el)return;
+    const t=localStorage.getItem('pager_backup_time');
+    if(t){
+      const d=new Date(parseInt(t));
+      const p=v=>String(v).padStart(2,'0');
+      el.textContent='上次备份：'+(d.getMonth()+1)+'-'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes());
+    }else{
+      el.textContent='上次备份：从未';
+    }
+  },
+  async renderStorageStats(){
+    const listEl=document.getElementById('dataStorageList');
+    if(!listEl)return;
+    this.updateBackupTime();
+    listEl.innerHTML='<div class="data-storage-loading">统计中...</div>';
+    try{
+      // 1. 图片：背景图 + 人物头像 + 小说封面 + 阅读背景 + 通用背景
+      let imgBytes=0;
+      imgBytes+=this._strBytes(this.s.bgImage);
+      [...this.myChars,...this.otherChars].forEach(c=>{imgBytes+=this._strBytes(c.avatar)});
+      let novels=[];
+      try{novels=JSON.parse(localStorage.getItem('pager_novels')||'[]')}catch(e){}
+      novels.forEach(n=>{
+        imgBytes+=this._strBytes(n.cover);
+        if(n.readerSettings)imgBytes+=this._strBytes(n.readerSettings.bgImage);
+      });
+      imgBytes+=this._strBytes(localStorage.getItem('pager_novel_global_bg'));
+
+      // 2. 聊天记录（IndexedDB messages）
+      const allMsgs=await DB.getAll();
+      const msgCount=allMsgs.length;
+      let chatBytes=0;
+      allMsgs.forEach(m=>{chatBytes+=this._strBytes(JSON.stringify(m))});
+
+      // 3. 预设
+      const charPresetsRaw=localStorage.getItem('pager_charPresets')||'[]';
+      const appearPresetsRaw=localStorage.getItem('pager_appearPresets')||'[]';
+      const cssPresetsRaw=localStorage.getItem('pager_cssPresets')||'[]';
+      let presetCount=0;
+      try{presetCount=JSON.parse(charPresetsRaw).length+JSON.parse(appearPresetsRaw).length+JSON.parse(cssPresetsRaw).length}catch(e){}
+      const presetBytes=this._strBytes(charPresetsRaw)+this._strBytes(appearPresetsRaw)+this._strBytes(cssPresetsRaw);
+
+      // 4. 存档（存档里的图片已算进图片，这里算文字部分，直接算整体减去封面较复杂，简单算整体）
+      const archivesRaw=localStorage.getItem('pager_archives')||'[]';
+      let archiveCount=0;
+      try{archiveCount=JSON.parse(archivesRaw).length}catch(e){}
+      const archiveBytes=this._strBytes(archivesRaw);
+
+      // 5. 对话小说（含封面图，为避免与图片重复统计，小说文字=整体-封面）
+      const novelsRaw=localStorage.getItem('pager_novels')||'[]';
+      let novelImgBytes=0;
+      novels.forEach(n=>{
+        novelImgBytes+=this._strBytes(n.cover);
+        if(n.readerSettings)novelImgBytes+=this._strBytes(n.readerSettings.bgImage);
+      });
+      let novelBytes=this._strBytes(novelsRaw)-novelImgBytes;
+      if(novelBytes<0)novelBytes=0;
+      const novelCount=novels.length;
+
+      const items=[
+        {icon:'bi-image',name:'图片资源',bytes:imgBytes,extra:'背景/头像/封面'},
+        {icon:'bi-chat-dots',name:'聊天记录',bytes:chatBytes,extra:msgCount+'条'},
+        {icon:'bi-bookmark-star',name:'预设',bytes:presetBytes,extra:presetCount+'个'},
+        {icon:'bi-archive',name:'对话存档',bytes:archiveBytes,extra:archiveCount+'个'},
+        {icon:'bi-book',name:'对话小说',bytes:novelBytes,extra:novelCount+'部'}
+      ];
+      const totalBytes=items.reduce((s,it)=>s+it.bytes,0);
+      const maxBytes=Math.max(...items.map(it=>it.bytes),1);
+
+      listEl.innerHTML='';
+      items.forEach(it=>{
+        const pct=Math.round((it.bytes/maxBytes)*100);
+        const row=document.createElement('div');
+        row.className='data-storage-row';
+        row.innerHTML=`
+          <div class="data-storage-icon"><i class="bi ${it.icon}"></i></div>
+          <div class="data-storage-info">
+            <div class="data-storage-name">
+              <span>${it.name} <span style="color:var(--td);font-size:10px">${it.extra}</span></span>
+              <span class="data-storage-size">${this._fmtBytes(it.bytes)}</span>
+            </div>
+            <div class="data-storage-bar-track"><div class="data-storage-bar" style="width:${pct}%"></div></div>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+      const totalEl=document.createElement('div');
+      totalEl.className='data-storage-total';
+      totalEl.innerHTML='应用数据合计约 <b>'+this._fmtBytes(totalBytes)+'</b>';
+      listEl.appendChild(totalEl);
+    }catch(e){
+      console.error('storage stats error:',e);
+      listEl.innerHTML='<div class="data-storage-loading">统计失败</div>';
+    }
+  },
+
+  checkBackupRemind(){
+    if(this.s.backupRemind===false)return;
+    // 没有任何消息时不提醒
+    if(this.totalCount<=0)return;
+    const days=this.s.backupRemindDays||7;
+    const now=Date.now();
+    // 上次弹窗提醒时间，避免同一天反复弹
+    const lastRemind=parseInt(localStorage.getItem('pager_backup_remind_time')||'0');
+    if(now-lastRemind<24*60*60*1000)return;
+    // 上次真正备份/导出时间
+    const lastBackup=parseInt(localStorage.getItem('pager_last_export_time')||'0');
+    const threshold=days*24*60*60*1000;
+    if(lastBackup&&now-lastBackup<threshold)return;
+    // 若从未导出过，且应用刚用不久（消息很少）也提醒，让用户养成习惯
+    this.showBackupRemind(days);
+  },
+  showBackupRemind(days){
+    const dialog=document.getElementById('backupRemindDialog');
+    const textEl=document.getElementById('backupRemindText');
+    const lastBackup=parseInt(localStorage.getItem('pager_last_export_time')||'0');
+    if(lastBackup){
+      const d=Math.floor((Date.now()-lastBackup)/(24*60*60*1000));
+      textEl.textContent='距离上次备份已经过去 '+d+' 天了，建议导出一份数据备份，避免清除缓存导致数据丢失。';
+    }else{
+      textEl.textContent='你还没有导出过备份哦，建议导出一份数据保存，避免清除浏览器缓存后数据丢失。';
+    }
+    localStorage.setItem('pager_backup_remind_time',Date.now().toString());
+    dialog.classList.add('show');
+  },
+  markExported(){
+    localStorage.setItem('pager_last_export_time',Date.now().toString());
+    this.updateBackupTime();
+  },
 
   compress(url,mw,q){
     return new Promise((r,rej)=>{
@@ -3008,6 +4220,84 @@ const App={
     });
   },
 
+  async _downloadPresetFile(data,label){
+    try{
+      const out={type:'pager_preset',presetType:data.presetType,presets:data.presets,exportTime:new Date().toISOString(),version:'1.0.0'};
+      const text=JSON.stringify(out,null,2);
+      const blob=new Blob([text],{type:'application/json'});
+      const fname=label+'_'+new Date().toISOString().slice(0,10)+'.json';
+      if(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([blob],fname)]})){
+        try{await navigator.share({files:[new File([blob],fname,{type:'application/json'})],title:fname});showToast('已分享');return}catch(e){if(e.name==='AbortError')return}
+      }
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;a.download=fname;a.style.display='none';
+      document.body.appendChild(a);a.click();
+      setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url)},1000);
+      showToast(label+'已导出');
+    }catch(e){
+      showToast('导出失败');
+    }
+  },
+  _detectPresetType(preset){
+    // 优先看数据结构：人物预设含 myChars/otherChars，外观预设含 theme 等
+    const d=preset&&preset.data?preset.data:null;
+    if(!d)return null;
+    if(d.myChars!==undefined||d.otherChars!==undefined)return 'char';
+    if(d.theme!==undefined||d.myBubbleColor!==undefined||d.skin!==undefined)return 'appear';
+    return null;
+  },
+  _importPresets(data){
+    // 兼容两种：整体带presetType，或直接是预设数组
+    let list=[];
+    let declaredType=null;
+    if(Array.isArray(data)){
+      list=data;
+    }else if(data&&Array.isArray(data.presets)){
+      list=data.presets;
+      declaredType=data.presetType||null;
+    }else{
+      showToast('文件内容不是预设格式');
+      return;
+    }
+    if(list.length===0){showToast('文件中没有预设数据');return}
+
+    const existingChar=Presets.getCharPresets();
+    const existingAppear=Presets.getAppearPresets();
+    const charNames=new Set(existingChar.map(p=>p.name));
+    const appearNames=new Set(existingAppear.map(p=>p.name));
+
+    let charAdded=0,appearAdded=0,skipped=0;
+
+    list.forEach(p=>{
+      if(!p||!p.data){skipped++;return}
+      // 自动识别类型：先用声明的，再用结构检测
+      let type=declaredType||this._detectPresetType(p);
+      if(type!=='char'&&type!=='appear'){skipped++;return}
+      const name=p.name||('导入预设_'+Date.now().toString(36));
+      if(type==='char'){
+        if(charNames.has(name)){skipped++;return}
+        Presets.saveCharPreset(name,p.data);
+        charNames.add(name);
+        charAdded++;
+      }else{
+        if(appearNames.has(name)){skipped++;return}
+        Presets.saveAppearPreset(name,p.data);
+        appearNames.add(name);
+        appearAdded++;
+      }
+    });
+
+    this.renderCharPresets();
+    this.renderAppearPresets();
+
+    const parts=[];
+    if(charAdded>0)parts.push('人物'+charAdded+'个');
+    if(appearAdded>0)parts.push('外观'+appearAdded+'个');
+    let msg=parts.length>0?('已导入 '+parts.join('、')):'没有可导入的预设';
+    if(skipped>0)msg+='，跳过'+skipped+'个（重名或无效）';
+    showToast(msg);
+  },
   async exportTxt(){
     const msgs=await DB.getAll();
     if(msgs.length===0){showToast('没有消息可导出');return}
@@ -3143,8 +4433,29 @@ const App={
       });
     });
 
-    // 撤回
-    document.getElementById('undoBtn').addEventListener('click',()=>this.performUndo());
+    // 撤回：单击撤销一步；长按（或桌面端右键）查看编辑历史，可回滚到任意旧版本
+    const undoBtn=document.getElementById('undoBtn');
+    undoBtn.addEventListener('touchstart',()=>{
+      this.undoLongFired=false;
+      clearTimeout(this.undoLongTimer);
+      this.undoLongTimer=setTimeout(()=>{
+        this.undoLongFired=true;
+        navigator.vibrate&&navigator.vibrate(30);
+        this.showUndoHistory();
+      },500);
+    },{passive:true});
+    undoBtn.addEventListener('touchend',()=>{clearTimeout(this.undoLongTimer);this.undoLongTimer=null});
+    undoBtn.addEventListener('touchmove',()=>{clearTimeout(this.undoLongTimer);this.undoLongTimer=null},{passive:true});
+    undoBtn.addEventListener('touchcancel',()=>{clearTimeout(this.undoLongTimer);this.undoLongTimer=null});
+    undoBtn.addEventListener('contextmenu',e=>{e.preventDefault();this.showUndoHistory()});
+    undoBtn.addEventListener('click',()=>{
+      if(this.undoLongFired){this.undoLongFired=false;return} // 长按已触发过历史面板，避免touchend后紧跟的click再次单步撤销
+      this.performUndo();
+    });
+    document.getElementById('historyClose').addEventListener('click',()=>this.closeUndoHistory());
+    document.getElementById('historySearchInput').addEventListener('input',e=>{
+      this.renderUndoHistoryList(e.target.value);
+    });
     // 滚动按钮
     document.getElementById('scrollBottomBtn').addEventListener('click',()=>this.scrollBottom(true));
     document.getElementById('scrollTopBtn').addEventListener('click',()=>{
@@ -3157,9 +4468,94 @@ const App={
       const nearTop=a.scrollTop<80;
       document.getElementById('scrollBottomBtn').classList.toggle('show',!nearBottom);
       document.getElementById('scrollTopBtn').classList.toggle('show',!nearTop&&a.scrollTop>300);
-      if(nearTop&&!this.allLoaded&&!this.isLoadingMore&&this.loadedCount>0){
+      if(nearTop&&!this.allLoaded&&!this.isLoadingMore&&this.msgWindow.length>0){
         this.loadMore();
       }
+      this._checkVirtualShift();
+    });
+
+    // 关于面板
+    document.getElementById('aboutBtn').addEventListener('click',()=>{
+      document.getElementById('aboutPanel').classList.add('show');
+    });
+    document.getElementById('aboutBack').addEventListener('click',()=>{
+      document.getElementById('aboutPanel').classList.remove('show');
+    });
+    document.getElementById('aboutGithubBtn').addEventListener('click',()=>{
+      window.open('https://github.com/1338032/Vintage-pager','_blank');
+    });
+    document.getElementById('aboutWebBtn').addEventListener('click',()=>{
+      window.open('https://1338032.github.io/Vintage-pager/','_blank');
+    });
+    document.querySelectorAll('#aboutPanel .about-copy-item').forEach(item=>{
+      item.addEventListener('click',()=>{
+        const text=item.dataset.copy||'';
+        if(!text){showToast('复制内容为空');return}
+        const icon=item.querySelector('.about-copy-btn');
+        const done=()=>{
+          showToast('已复制');
+          if(icon){
+            icon.className='bi bi-check-lg about-copy-btn';
+            setTimeout(()=>{icon.className='bi bi-clipboard about-copy-btn'},1500);
+          }
+        };
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(done).catch(()=>{App.fallbackCopy(text);done()});
+        }else{
+          App.fallbackCopy(text);done();
+        }
+      });
+    });
+
+    // 自定义CSS使用说明书
+    document.getElementById('customCssHelpBack').addEventListener('click',()=>{
+      document.getElementById('customCssHelpPanel').classList.remove('show');
+    });
+    document.getElementById('cssVarRefBox').textContent=CUSTOM_CSS_VAR_REFERENCE;
+    const copyHelpText=(text,btn)=>{
+      const done=()=>{
+        showToast('已复制');
+        if(btn){
+          const old=btn.innerHTML;
+          btn.innerHTML='<i class="bi bi-check-lg"></i> 已复制';
+          setTimeout(()=>{btn.innerHTML=old},1500);
+        }
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(()=>{App.fallbackCopy(text);done()});
+      }else{
+        App.fallbackCopy(text);done();
+      }
+    };
+    document.getElementById('cssVarCopyBtn').addEventListener('click',e=>copyHelpText(CUSTOM_CSS_VAR_REFERENCE,e.currentTarget));
+    document.getElementById('cssPromptCopyBtn').addEventListener('click',e=>copyHelpText(CUSTOM_CSS_AI_PROMPT_EXAMPLE,e.currentTarget));
+    // 示例美化卡片：内容固定不随设置变化，只在初始化时构建一次
+    const cssExamplesBox=document.getElementById('cssExamplesContainer');
+    CUSTOM_CSS_EXAMPLES.forEach(ex=>{
+      const card=document.createElement('div');card.className='css-example-card';
+      const title=document.createElement('div');title.className='css-example-card-title';title.textContent=ex.name;
+      const desc=document.createElement('div');desc.className='css-example-card-desc';desc.textContent=ex.desc;
+      const pre=document.createElement('pre');pre.textContent=ex.css;
+      const btn=document.createElement('button');btn.className='setting-btn';btn.innerHTML='<i class="bi bi-magic"></i> 应用此示例';
+      btn.addEventListener('click',()=>{
+        const applyIt=()=>{
+          document.getElementById('customCssTextarea').value=ex.css;
+          this.s.customCssCode=ex.css;
+          this.saveS('customCssCode',ex.css);
+          this.saveS('customCssEnabled',true);
+          document.getElementById('customCssSwitch').classList.add('active');
+          document.getElementById('customCssSection').classList.add('active');
+          this.applyCustomCss();
+          showToast('已应用「'+ex.name+'」，可在文本框内继续调整');
+        };
+        if((this.s.customCssCode||'').trim()&&this.s.customCssCode.trim()!==ex.css.trim()){
+          showConfirm('应用示例「'+ex.name+'」将覆盖当前已填写的自定义CSS代码，确定继续？',applyIt);
+        }else{
+          applyIt();
+        }
+      });
+      card.appendChild(title);card.appendChild(desc);card.appendChild(pre);card.appendChild(btn);
+      cssExamplesBox.appendChild(card);
     });
 
     // 设置面板
@@ -3167,6 +4563,7 @@ const App={
       this.renderCharList();
       this.renderCharPresets();
       this.renderAppearPresets();
+      this.renderCssPresets();
       document.getElementById('settingsPanel').classList.add('show');
     });
     document.getElementById('panelClose').addEventListener('click',()=>{document.getElementById('settingsPanel').classList.remove('show');this.allLoaded=false;this.render()});
@@ -3177,6 +4574,7 @@ const App={
         document.querySelectorAll('.panel-tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');
         document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));
         document.getElementById({character:'tabCharacter',appearance:'tabAppearance',other:'tabOther',data:'tabData'}[tab.dataset.tab]).classList.add('active');
+        if(tab.dataset.tab==='data'){this.renderStorageStats()}
       });
     });
 
@@ -3198,6 +4596,10 @@ const App={
     // 角色设计面板按钮
     document.getElementById('charDesignBack').addEventListener('click',()=>this.closeCharDesign());
     document.getElementById('charDesignSave').addEventListener('click',()=>this.saveCharDesign());
+    document.getElementById('charDesignDeleteBtn').addEventListener('click',()=>{
+      if(!this._designState||this._designState.isNew)return;
+      this.deleteChar(this._designState.charId,this._designState.side);
+    });
     document.getElementById('charDesignAvatarBox').addEventListener('click',()=>document.getElementById('charDesignAvatarInput').click());
     document.getElementById('charDesignAvatarInput').addEventListener('change',e=>{
       const f=e.target.files[0];e.target.value='';
@@ -3219,12 +4621,49 @@ const App={
       this._renderDesignAvatar();
     });
 
+    // 人物独立气泡样式
+    document.getElementById('charDesignBubbleStyleSwitch').addEventListener('click',()=>{
+      this._designBubbleStyle=this._designBubbleStyle?null:this._designDefaultBubbleStyle();
+      this._renderDesignBubbleStyle();
+    });
+    document.querySelectorAll('#charDesignFillTypeGrid .fill-type-option').forEach(opt=>{
+      opt.addEventListener('click',()=>{
+        if(!this._designBubbleStyle)return;// 未开启独立样式时该区域被隐藏，这里是双重保险
+        this._designBubbleStyle.type=opt.dataset.fill;
+        this._renderDesignBubbleStyle();
+      });
+    });
+    document.getElementById('charDesignColor1Preview').addEventListener('click',()=>document.getElementById('charDesignColor1').click());
+    document.getElementById('charDesignColor1').addEventListener('input',e=>{
+      if(!this._designBubbleStyle)return;
+      this._designBubbleStyle.color1=e.target.value;
+      document.getElementById('charDesignColor1Preview').style.background=e.target.value;
+      this._updateDesignBubblePreview(this._designBubbleStyle);
+    });
+    document.getElementById('charDesignColor2Preview').addEventListener('click',()=>document.getElementById('charDesignColor2').click());
+    document.getElementById('charDesignColor2').addEventListener('input',e=>{
+      if(!this._designBubbleStyle)return;
+      this._designBubbleStyle.color2=e.target.value;
+      document.getElementById('charDesignColor2Preview').style.background=e.target.value;
+      this._updateDesignBubblePreview(this._designBubbleStyle);
+    });
+    document.getElementById('charDesignTextColorPreview').addEventListener('click',()=>document.getElementById('charDesignTextColor').click());
+    document.getElementById('charDesignTextColor').addEventListener('input',e=>{
+      if(!this._designBubbleStyle)return;
+      this._designBubbleStyle.textColor=e.target.value;
+      document.getElementById('charDesignTextColorPreview').style.background=e.target.value;
+      this._updateDesignBubblePreview(this._designBubbleStyle);
+    });
+
     // 预设：命名框同时用于搜索过滤
     document.getElementById('charPresetNameInput').addEventListener('input',e=>{
       this._filterPresets('charPresetList','charPresetFilterHint',e.target.value.trim());
     });
     document.getElementById('appearPresetNameInput').addEventListener('input',e=>{
       this._filterPresets('appearPresetList','appearPresetFilterHint',e.target.value.trim());
+    });
+    document.getElementById('cssPresetNameInput').addEventListener('input',e=>{
+      this._filterPresets('cssPresetList','cssPresetFilterHint',e.target.value.trim());
     });
 
     // 人物预设
@@ -3249,6 +4688,18 @@ const App={
       this._filterPresets('appearPresetList','appearPresetFilterHint','');
     });
 
+    // CSS预设
+    document.getElementById('cssPresetSaveBtn').addEventListener('click',()=>{
+      const input=document.getElementById('cssPresetNameInput');
+      const name=input.value.trim();
+      if(!name){showToast('请输入预设名称');return}
+      if(!(this.s.customCssCode||'').trim()){showToast('当前没有可保存的CSS代码');return}
+      if(Presets.getCssPresets().some(p=>p.name===name)){showToast('预设名「'+name+'」已存在，请换一个名称');return}
+      this.saveCurrentCssPreset(name);
+      input.value='';
+      this._filterPresets('cssPresetList','cssPresetFilterHint','');
+    });
+
     // 重置按钮
     document.getElementById('resetCharBtn').addEventListener('click',()=>{
       showConfirm('恢复人物初始设置？所有人物将被清空（预设不受影响）',()=>this.resetChars(),true);
@@ -3260,10 +4711,28 @@ const App={
     // 主题
     document.querySelectorAll('.theme-option').forEach(opt=>{
       opt.addEventListener('click',()=>{
+        if(this.s.themeFollowSystem)return;// 跟随系统模式下主题由系统决定，手动点击不生效（配合主题格子的禁用态）
         document.querySelectorAll('.theme-option').forEach(o=>o.classList.remove('active'));opt.classList.add('active');
-        document.body.setAttribute('data-theme',opt.dataset.theme);this.saveS('theme',opt.dataset.theme);
+        this.saveS('theme',opt.dataset.theme);
+        this.applyEffectiveTheme();
       });
     });
+    // 跟随系统深色/浅色
+    document.getElementById('themeFollowSystemSwitch').addEventListener('click',()=>{
+      const on=!this.s.themeFollowSystem;
+      this.saveS('themeFollowSystem',on);
+      document.getElementById('themeFollowSystemSwitch').classList.toggle('active',on);
+      document.getElementById('themeGrid').classList.toggle('disabled',on);
+      this.applyEffectiveTheme();
+    });
+    if(window.matchMedia){
+      try{
+        const mq=window.matchMedia('(prefers-color-scheme: dark)');
+        const onMqChange=()=>{if(this.s.themeFollowSystem)this.applyEffectiveTheme()};
+        if(mq.addEventListener)mq.addEventListener('change',onMqChange);
+        else if(mq.addListener)mq.addListener(onMqChange);// 兼容不支持addEventListener的旧版实现
+      }catch(e){console.warn('系统深色/浅色监听注册失败:',e)}
+    }
 
     // 背景
     document.getElementById('bgUploadArea').addEventListener('click',()=>document.getElementById('bgFileInput').click());
@@ -3297,6 +4766,16 @@ const App={
       });
     });
 
+    // 气泡填充方式（纯色/渐变/毛玻璃/边框），仅影响未单独设置气泡样式的人物；渐变结束色区域随选择显示/隐藏
+    document.querySelectorAll('#globalFillTypeGrid .fill-type-option').forEach(opt=>{
+      opt.addEventListener('click',()=>{
+        document.querySelectorAll('#globalFillTypeGrid .fill-type-option').forEach(o=>o.classList.remove('active'));opt.classList.add('active');
+        this.saveS('bubbleFillType',opt.dataset.fill);
+        document.getElementById('gradientColorSection').style.display=(opt.dataset.fill==='gradient')?'block':'none';
+        this.applyColors();
+      });
+    });
+
     // 气泡大小
     document.getElementById('bubbleSize').addEventListener('input',e=>{
       document.getElementById('bubbleSizeVal').textContent=e.target.value+'px';
@@ -3309,6 +4788,12 @@ const App={
     document.getElementById('myBubbleColor').addEventListener('input',e=>{document.getElementById('myBubbleColorPreview').style.background=e.target.value;this.saveS('myBubbleColor',e.target.value);this.applyColors()});
     document.getElementById('otherBubbleColorPreview').addEventListener('click',()=>document.getElementById('otherBubbleColor').click());
     document.getElementById('otherBubbleColor').addEventListener('input',e=>{document.getElementById('otherBubbleColorPreview').style.background=e.target.value;this.saveS('otherBubbleColor',e.target.value);this.applyColors()});
+
+    // 渐变结束色（仅"渐变色"填充方式生效）
+    document.getElementById('myBubbleColor2Preview').addEventListener('click',()=>document.getElementById('myBubbleColor2').click());
+    document.getElementById('myBubbleColor2').addEventListener('input',e=>{document.getElementById('myBubbleColor2Preview').style.background=e.target.value;this.saveS('myBubbleColor2',e.target.value);this.applyColors()});
+    document.getElementById('otherBubbleColor2Preview').addEventListener('click',()=>document.getElementById('otherBubbleColor2').click());
+    document.getElementById('otherBubbleColor2').addEventListener('input',e=>{document.getElementById('otherBubbleColor2Preview').style.background=e.target.value;this.saveS('otherBubbleColor2',e.target.value);this.applyColors()});
 
     // 字体颜色
     document.getElementById('myTextColorPreview').addEventListener('click',()=>document.getElementById('myTextColor').click());
@@ -3343,6 +4828,26 @@ const App={
       this.saveS('twSpeed',parseInt(e.target.value));
     });
 
+    // 自定义CSS：开关切换立即生效并持久化；文本框输入立即更新预览，持久化写库做防抖（避免逐字敲击时高频写IndexedDB）
+    document.getElementById('customCssSwitch').addEventListener('click',()=>{
+      const on=!this.s.customCssEnabled;
+      this.saveS('customCssEnabled',on);
+      document.getElementById('customCssSwitch').classList.toggle('active',on);
+      document.getElementById('customCssSection').classList.toggle('active',on);
+      this.applyCustomCss();
+    });
+    document.getElementById('customCssTextarea').addEventListener('input',e=>{
+      this.s.customCssCode=e.target.value;// 先更新内存值，保证开关已开启时能立即看到预览效果
+      this.applyCustomCss();
+      clearTimeout(this._customCssSaveTimer);
+      this._customCssSaveTimer=setTimeout(()=>{
+        DB.setS('customCssCode',this.s.customCssCode).catch(err=>console.error('保存自定义CSS失败:',err));
+      },500);
+    });
+    document.getElementById('customCssHelpBtn').addEventListener('click',()=>{
+      document.getElementById('customCssHelpPanel').classList.add('show');
+    });
+
     // 数据 - 导出JSON
     document.getElementById('exportBtn').addEventListener('click',async()=>{
       try{
@@ -3363,6 +4868,7 @@ const App={
           try{await navigator.clipboard.writeText(text);showToast('JSON已复制到剪贴板')}
           catch(e2){showToast('导出失败')}
         }
+        this.markExported();
       }catch{showToast('导出失败')}
     });
 
@@ -3386,12 +4892,62 @@ const App={
       const r=new FileReader();r.onload=async ev=>{
         try{
           const data=JSON.parse(ev.target.result);
-          showConfirm('导入将覆盖现有数据，确定？',async()=>{
-            await DB.importAll(data);await this.loadS();this.applyS();this.allLoaded=false;await this.render();DB.autoBackup();showToast('数据已导入');
-          });
+          // 校验基本结构：必须有messages数组和settings对象，避免把无关JSON文件当备份导入——
+          // 否则会先清空现有数据，再因结构不对导入失败，造成数据白白丢失且用户毫无察觉
+          if(!data||typeof data!=='object'||!Array.isArray(data.messages)||typeof data.settings!=='object'||data.settings===null){
+            showToast('不是有效的备份文件，导入已取消');
+          }else{
+            showConfirm('导入将覆盖现有数据，确定？',async()=>{
+              try{
+                await DB.importAll(data);await this.loadS();this.applyS();this.allLoaded=false;await this.render();DB.autoBackup();showToast('数据已导入');
+              }catch(err){
+                console.error('import error:',err);
+                showToast('导入失败，数据可能已部分写入，建议重新导入或从其他备份恢复');
+              }
+            });
+          }
         }catch{showToast('文件格式错误')}
         document.getElementById('importFileInput').value='';
       };r.readAsText(f);
+    });
+
+    // 导出预设
+    document.getElementById('exportPresetBtn').addEventListener('click',()=>{
+      document.getElementById('exportPresetDialog').classList.add('show');
+    });
+    document.getElementById('exportPresetCancel').addEventListener('click',()=>{
+      document.getElementById('exportPresetDialog').classList.remove('show');
+    });
+    document.getElementById('exportPresetChar').addEventListener('click',()=>{
+      document.getElementById('exportPresetDialog').classList.remove('show');
+      const presets=Presets.getCharPresets();
+      if(presets.length===0){showToast('暂无人物预设可导出');return}
+      this._downloadPresetFile({presetType:'char',presets:presets},'人物预设');
+    });
+    document.getElementById('exportPresetAppear').addEventListener('click',()=>{
+      document.getElementById('exportPresetDialog').classList.remove('show');
+      const presets=Presets.getAppearPresets();
+      if(presets.length===0){showToast('暂无外观预设可导出');return}
+      this._downloadPresetFile({presetType:'appear',presets:presets},'外观预设');
+    });
+
+    // 导入预设
+    document.getElementById('importPresetBtn').addEventListener('click',()=>document.getElementById('importPresetFileInput').click());
+    document.getElementById('importPresetFileInput').addEventListener('change',e=>{
+      const f=e.target.files[0];
+      if(!f){return}
+      const r=new FileReader();
+      r.onload=ev=>{
+        try{
+          const data=JSON.parse(ev.target.result);
+          this._importPresets(data);
+        }catch(err){
+          showToast('文件格式错误');
+        }
+        document.getElementById('importPresetFileInput').value='';
+      };
+      r.onerror=()=>{showToast('读取文件失败');document.getElementById('importPresetFileInput').value=''};
+      r.readAsText(f);
     });
 
     // 数据 - 清理垃圾数据并压缩
@@ -3411,7 +4967,7 @@ const App={
             }
           }
           // 2. 清理可能的无效localStorage键
-          const validKeys=['pager_archives','pager_novels','pager_backup','pager_backup_time','pager_welcome_version','pager_charPresets','pager_appearPresets','pager_novel_global_bg'];
+          const validKeys=['pager_archives','pager_novels','pager_backup','pager_backup_time','pager_welcome_version','pager_charPresets','pager_appearPresets','pager_cssPresets','pager_novel_global_bg'];
           const keysToRemove=[];
           for(let i=0;i<localStorage.length;i++){
             const key=localStorage.key(i);
@@ -3440,7 +4996,7 @@ const App={
           }
 
           // 4. 清理settings中可能的无效键
-          const validSettingKeys=['theme','bgImage','bubbleShape','bubbleSize','myBubbleColor','otherBubbleColor','myTextColor','otherTextColor','typewriter','twSpeed','skin','msgAnim','fullscreen','myChars','otherChars','currentCharId','noteReplace','fixName','autoScroll','colorBg'];
+          const validSettingKeys=['theme','themeFollowSystem','bgImage','bubbleShape','bubbleSize','bubbleFillType','myBubbleColor','otherBubbleColor','myBubbleColor2','otherBubbleColor2','myTextColor','otherTextColor','typewriter','twSpeed','skin','msgAnim','fullscreen','myChars','otherChars','currentCharId','noteReplace','fixName','autoScroll','colorBg','customCssEnabled','customCssCode'];
           const allSettings=await DB.allS();
           const invalidKeys=Object.keys(allSettings).filter(k=>!validSettingKeys.includes(k));
           for(const k of invalidKeys){
@@ -3519,52 +5075,78 @@ const App={
       const n=parseInt(document.getElementById('deleteCount').value)||0;
       if(n<=0){showToast('请输入有效数字');return}
       showConfirm(`删除最早的 ${n} 条消息？`,async()=>{
-        const d=await DB.delFirst(n);this.allLoaded=false;await this.render();showToast(`已删除 ${d} 条`);
+        try{
+          const d=await DB.delFirst(n);this.allLoaded=false;await this.render();showToast(`已删除 ${d} 条`);
+        }catch(e){
+          console.error('delete range error:',e);
+          showToast('删除失败');
+        }
       },true);
     });
 
     // 数据 - 清除全部
     document.getElementById('clearMsgBtn').addEventListener('click',()=>{
-      showConfirm('清除所有聊天记录？设置和笔记本不受影响。',async()=>{
-        await DB.clearMsg();
-        this.allLoaded=false;
-        this.undoStack=[];
-        this.updateUndoUI();
-        await this.render();
-        DB.autoBackup();
-        showToast('聊天记录已清除');
+      showConfirm('清除所有聊天记录？设置和存档管理不受影响。',async()=>{
+        try{
+          await DB.clearMsg();
+          this.allLoaded=false;
+          this.undoStack=[];
+          this.updateUndoUI();
+          await this.render();
+          DB.autoBackup();
+          showToast('聊天记录已清除');
+        }catch(e){
+          console.error('clear messages error:',e);
+          showToast('清除失败，请重试');
+        }
       },true);
     });
     document.getElementById('clearAllBtn').addEventListener('click',()=>{
       showConfirm('清除所有数据？不可恢复！',async()=>{
-        await DB.clearMsg();await DB.clearS();
-        localStorage.removeItem('pager_backup');localStorage.removeItem('pager_backup_time');localStorage.removeItem('pager_archives');localStorage.removeItem('pager_novels');localStorage.removeItem('pager_charPresets');localStorage.removeItem('pager_appearPresets');localStorage.removeItem('pager_novel_global_bg');
-        this.s={theme:'black',bgImage:'',bubbleShape:'round',bubbleSize:14,myBubbleColor:'#003300',otherBubbleColor:'#1a2a1a',myTextColor:'#00ff41',otherTextColor:'#00ff41',typewriter:false,twSpeed:50,skin:'default',msgAnim:'default',fullscreen:false};
-        this.myChars=[{id:'default_me',name:'我',note:''}];
-        this.otherChars=[{id:'default_other',name:'对方',note:''}];
-        this.currentCharId='default_me';
-        this.sender='me';
-        this.applyS();this.allLoaded=false;this.undoStack=[];this.updateUndoUI();await this.render();showToast('已清除');
+        try{
+          await DB.clearMsg();await DB.clearS();
+          localStorage.removeItem('pager_backup');localStorage.removeItem('pager_backup_time');localStorage.removeItem('pager_archives');localStorage.removeItem('pager_novels');localStorage.removeItem('pager_charPresets');localStorage.removeItem('pager_appearPresets');localStorage.removeItem('pager_cssPresets');localStorage.removeItem('pager_novel_global_bg');
+          this.s={theme:'black',themeFollowSystem:false,bgImage:'',bubbleShape:'round',bubbleSize:14,bubbleFillType:'solid',myBubbleColor:'#003300',otherBubbleColor:'#1a2a1a',myBubbleColor2:'#00ff41',otherBubbleColor2:'#00ff41',myTextColor:'#00ff41',otherTextColor:'#00ff41',typewriter:false,twSpeed:50,skin:'default',msgAnim:'default',fullscreen:false,noteReplace:false,fixName:false,autoScroll:true,colorBg:false,showAvatar:false,backupRemind:true,backupRemindDays:7,vScrollCount:40,customCssEnabled:false,customCssCode:''};
+          this.myChars=[{id:'default_me',name:'我',note:'',desc:'',createTime:Date.now(),avatar:''}];
+          this.otherChars=[{id:'default_other',name:'对方',note:'',desc:'',createTime:Date.now(),avatar:''}];
+          this.currentCharId='default_me';
+          this.sender='me';
+          await this.saveChars();this.applyS();this.allLoaded=false;this.undoStack=[];this.updateUndoUI();await this.render();showToast('已清除');
+        }catch(e){
+          console.error('clear all error:',e);
+          showToast('清除失败，部分数据可能未清空，请重试');
+        }
       },true);
     });
 
     // 多选操作栏
     document.getElementById('multiCancelBtn').addEventListener('click',()=>this.exitMulti());
     document.getElementById('multiSelectAll').addEventListener('click',()=>{
-      document.querySelectorAll('#chatMessages .message-wrapper').forEach(w=>{
-        const id=parseInt(w.dataset.id);
-        if(!isNaN(id)){this.selectedIds.add(id);w.classList.add('selected')}
+      // 全选覆盖的是内存中已加载的全部消息（进入多选时已通过refreshMulti整批载入msgWindow），
+      // 而不仅仅是当前虚拟滚动窗口内渲染出来的这一小段DOM
+      this.msgWindow.forEach(m=>this.selectedIds.add(m.id));
+      document.querySelectorAll('#chatMessages .message-wrapper[data-id]').forEach(w=>{
+        w.classList.add('selected');
       });
       this.updateMultiInfo();
     });
     document.getElementById('multiDeleteBtn').addEventListener('click',()=>{
       if(this.selectedIds.size===0){showToast('请先选择消息');return}
       showConfirm(`删除选中的 ${this.selectedIds.size} 条消息？`,async()=>{
-        const allMsgs=await DB.getAll();
-        const toDelete=allMsgs.filter(m=>this.selectedIds.has(m.id));
-        this.pushUndo({type:'deleteMany',msgs:toDelete.map(m=>({sender:m.sender,text:m.text,timestamp:m.timestamp,charId:m.charId||null}))});
-        await DB.delMany(Array.from(this.selectedIds));
-        this.exitMulti();this.allLoaded=false;await this.render();DB.autoBackup();showToast('已删除');
+        try{
+          const allMsgs=await DB.getAll();
+          const toDelete=allMsgs.filter(m=>this.selectedIds.has(m.id));
+          const ids=Array.from(this.selectedIds);
+          await DB.delMany(ids);
+          // 撤销记录必须在批量删除真正成功后才压栈，理由同单条删除
+          this.pushUndo({type:'deleteMany',msgs:toDelete.map(m=>({sender:m.sender,text:m.text,timestamp:m.timestamp,charId:m.charId||null}))});
+          this.exitMulti(); // exitMulti内部会调用render()整体刷新，此处无需再重复render一次
+          DB.autoBackup();
+          showToast('已删除');
+        }catch(e){
+          console.error('multi delete error:',e);
+          showToast('删除失败');
+        }
       },true);
     });
 
@@ -3606,11 +5188,59 @@ const App={
       document.getElementById('colorBgSwitch').classList.toggle('active',on);
       this.applyColorBg();
     });
-    document.getElementById('showAvatarSwitch').addEventListener('click',()=>{
+document.getElementById('showAvatarSwitch').addEventListener('click',()=>{
       const on=!this.s.showAvatar;
       this.saveS('showAvatar',on);
       document.getElementById('showAvatarSwitch').classList.toggle('active',on);
       this.allLoaded=false;this.render();
+    });
+    // 备份提醒开关
+    document.getElementById('backupRemindSwitch').addEventListener('click',()=>{
+      const on=this.s.backupRemind===false;
+      this.saveS('backupRemind',on);
+      document.getElementById('backupRemindSwitch').classList.toggle('active',on);
+      document.getElementById('backupRemindDaysSection').style.display=on?'block':'none';
+      showToast(on?'已开启备份提醒':'已关闭备份提醒');
+    });
+    // 提醒间隔天数
+    document.getElementById('backupRemindDays').addEventListener('input',e=>{
+      const val=parseInt(e.target.value)||7;
+      document.getElementById('backupRemindDaysVal').textContent=val+'天';
+      this.saveS('backupRemindDays',val);
+    });
+    // 可视区域条数（虚拟滚动窗口大小）
+    document.getElementById('vScrollCount').addEventListener('input',e=>{
+      const val=parseInt(e.target.value,10)||40;
+      document.getElementById('vScrollCountVal').textContent=val+'条';
+      this.saveS('vScrollCount',val);
+    });
+    // 提醒弹窗按钮
+    document.getElementById('backupRemindLater').addEventListener('click',()=>{
+      document.getElementById('backupRemindDialog').classList.remove('show');
+    });
+    document.getElementById('backupRemindNow').addEventListener('click',()=>{
+      document.getElementById('backupRemindDialog').classList.remove('show');
+      document.getElementById('settingsPanel').classList.add('show');
+      // 切到数据Tab
+      document.querySelectorAll('.panel-tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));
+      document.querySelector('.panel-tab[data-tab="data"]').classList.add('active');
+      document.getElementById('tabData').classList.add('active');
+      this.renderStorageStats();
+      // 高亮导出按钮引导
+      const exportBtn=document.getElementById('exportBtn');
+      exportBtn.scrollIntoView({behavior:'smooth',block:'center'});
+      exportBtn.style.transition='box-shadow .3s';
+      exportBtn.style.boxShadow='0 0 0 2px var(--ac)';
+      setTimeout(()=>{exportBtn.style.boxShadow=''},2500);
+      showToast('点击「导出JSON」完成备份');
+    });
+    document.getElementById('backupRemindNever').addEventListener('click',()=>{
+      document.getElementById('backupRemindDialog').classList.remove('show');
+      this.saveS('backupRemind',false);
+      document.getElementById('backupRemindSwitch').classList.remove('active');
+      document.getElementById('backupRemindDaysSection').style.display='none';
+      showToast('已关闭备份提醒，可在「其他」设置重新开启');
     });
     document.addEventListener('fullscreenchange',()=>this.updateFullscreenSwitch());
     document.addEventListener('webkitfullscreenchange',()=>this.updateFullscreenSwitch());
@@ -3620,18 +5250,17 @@ const App={
     // 插入模式关闭
     document.getElementById('insertIndicatorClose').addEventListener('click',()=>this.exitInsertMode());
 
-    // 搜索
+    // 搜索：不再需要提前把全部消息渲染成DOM（loadAll），直接打开搜索栏即可，
+    // 具体的数据加载在doSearch内部按需触发
     document.getElementById('searchBtn').addEventListener('click',()=>{
       document.getElementById('settingsPanel').classList.remove('show');
-      this.allLoaded=false;
-      this.loadAll().then(()=>{
-        const bar=document.getElementById('searchBar');bar.classList.add('show');
-        document.getElementById('searchInput').focus();
-      });
+      const bar=document.getElementById('searchBar');bar.classList.add('show');
+      document.getElementById('searchInput').focus();
     });
     document.getElementById('searchClose').addEventListener('click',()=>{
       document.getElementById('searchBar').classList.remove('show');
       document.getElementById('searchInput').value='';
+      document.getElementById('searchInfo').textContent='';
       document.querySelectorAll('.message-bubble.highlight').forEach(b=>b.classList.remove('highlight'));
       this.searchResults=[];this.searchIdx=-1;
     });
@@ -3867,6 +5496,74 @@ const ArchiveManager={
     }
   },
 
+  importNovelFromFile(file){
+    if(!file){return}
+    const r=new FileReader();
+    r.onload=ev=>{
+      let data;
+      try{
+        data=JSON.parse(ev.target.result);
+      }catch(err){
+        showToast('文件格式错误，无法解析');
+        return;
+      }
+      // 校验格式
+      let novelData=null;
+      if(data&&data.type==='pager_novel'&&data.novel){
+        novelData=data.novel;
+      }else if(data&&data.messages&&(data.name||data.cover)){
+        // 兼容直接传小说对象
+        novelData=data;
+      }else{
+        showToast('这不是有效的小说存档文件');
+        return;
+      }
+      if(!novelData.messages||novelData.messages.length===0){
+        showToast('小说内容为空，无法导入');
+        return;
+      }
+      this._doImportNovel(novelData);
+    };
+    r.onerror=()=>{showToast('读取文件失败')};
+    r.readAsText(file);
+  },
+
+  _doImportNovel(novelData){
+    const novels=this.getNovels();
+    const name=novelData.name||'导入的小说';
+    const duplicate=novels.find(n=>n.name===name);
+    const doImport=(finalName)=>{
+      const novel={
+        id:generateId(),
+        name:finalName,
+        cover:novelData.cover||'',
+        messages:JSON.parse(JSON.stringify(novelData.messages)),
+        characters:novelData.characters?JSON.parse(JSON.stringify(novelData.characters)):null,
+        createTime:Date.now(),
+        msgCount:novelData.messages.length,
+        readProgress:0,
+        readerSettings:novelData.readerSettings||{autoPlay:false,autoSpeed:3,saveProgress:true,bgImage:''}
+      };
+      const list=this.getNovels();
+      list.unshift(novel);
+      this.saveNovels(list);
+      this.renderNovelList();
+      showToast('小说「'+finalName+'」已导入');
+    };
+    if(duplicate){
+      showConfirm('已存在同名小说「'+name+'」。\n确定继续导入吗？将保存为新的一部（名称加序号）。',()=>{
+        // 生成不重复的名称
+        let newName=name+' (副本)';
+        let idx=2;
+        const names=new Set(this.getNovels().map(n=>n.name));
+        while(names.has(newName)){newName=name+' (副本'+idx+')';idx++}
+        doImport(newName);
+      });
+    }else{
+      doImport(name);
+    }
+  },
+
   // ===== 渲染 =====
   renderArchiveList(){
     const container=document.getElementById('archiveList');
@@ -3874,6 +5571,7 @@ const ArchiveManager={
     container.innerHTML='';
     if(list.length===0){
       container.innerHTML='<div class="archive-empty"><div class="archive-empty-icon"><i class="bi bi-inbox"></i></div><div>暂无存档，请输入名称后点击保存</div></div>';
+      document.getElementById('archiveFilterHint').classList.remove('show');
       return;
     }
     list.forEach(a=>{
@@ -3905,6 +5603,8 @@ const ArchiveManager={
       card.querySelector('[data-action="delete"]').addEventListener('click',()=>this.deleteArchive(a.id));
       container.appendChild(card);
     });
+    // 重新应用当前搜索框内容对应的过滤，避免删除/重命名/加载等操作重建列表后过滤状态被无声重置
+    this._filterArchives(document.getElementById('archiveSaveNameInput').value.trim());
   },
 
   renderNovelList(){
@@ -3913,6 +5613,7 @@ const ArchiveManager={
     container.innerHTML='';
     if(novels.length===0){
       container.innerHTML='<div class="archive-empty"><div class="archive-empty-icon"><i class="bi bi-book"></i></div><div>暂无小说，可从存档转换生成</div></div>';
+      document.getElementById('novelFilterHint').classList.remove('show');
       return;
     }
     novels.forEach(n=>{
@@ -3953,6 +5654,8 @@ const ArchiveManager={
       card.querySelector('[data-action="delete"]').addEventListener('click',()=>this.deleteNovel(n.id));
       container.appendChild(card);
     });
+    // 同上：重建列表后重新应用当前搜索框内容对应的过滤
+    this._filterNovels(document.getElementById('novelSearchInput').value.trim());
   },
 
   // 存档过滤搜索
@@ -3983,6 +5686,34 @@ const ArchiveManager={
     document.getElementById('archiveFilterHint').classList.remove('show');
   },
 
+  // 小说过滤搜索（按书名),逻辑与_filterArchives对称
+  _filterNovels(keyword){
+    const cards=document.querySelectorAll('#novelList .novel-card');
+    const hint=document.getElementById('novelFilterHint');
+    if(!keyword){
+      cards.forEach(c=>c.classList.remove('filter-hidden'));
+      hint.classList.remove('show');
+      return;
+    }
+    const kw=keyword.toLowerCase();
+    let visibleCount=0;
+    cards.forEach(c=>{
+      const name=(c.querySelector('.novel-card-name')||{}).textContent||'';
+      if(name.toLowerCase().includes(kw)){
+        c.classList.remove('filter-hidden');
+        visibleCount++;
+      }else{
+        c.classList.add('filter-hidden');
+      }
+    });
+    hint.classList.toggle('show',visibleCount===0);
+  },
+
+  _clearNovelFilter(){
+    document.querySelectorAll('#novelList .novel-card').forEach(c=>c.classList.remove('filter-hidden'));
+    document.getElementById('novelFilterHint').classList.remove('show');
+  },
+
   // ===== 工具方法 =====
   _escHtml(str){
     if(!str)return '';
@@ -4005,6 +5736,15 @@ const ArchiveManager={
     const oc=(characters.otherChars||[]).find(c=>c.id===charId);
     if(oc)return oc.avatar||'';
     return '';
+  },
+  // 按id从characters对象中取该人物的独立气泡样式覆盖；没有设置则返回null（调用方应回退到全局样式）
+  getCharBubbleStyleFrom(charId,characters){
+    if(!charId||!characters)return null;
+    const mc=(characters.myChars||[]).find(c=>c.id===charId);
+    if(mc)return mc.bubbleStyle||null;
+    const oc=(characters.otherChars||[]).find(c=>c.id===charId);
+    if(oc)return oc.bubbleStyle||null;
+    return null;
   },
   _getCharSide(charId,characters){
     if(!charId||!characters)return 'me';
@@ -4144,6 +5884,14 @@ const ArchiveManager={
         this._filterArchives(e.target.value.trim());
       },200);
     });
+    // 小说搜索框（按书名过滤）
+    let novelSearchTimer=null;
+    document.getElementById('novelSearchInput').addEventListener('input',e=>{
+      clearTimeout(novelSearchTimer);
+      novelSearchTimer=setTimeout(()=>{
+        this._filterNovels(e.target.value.trim());
+      },200);
+    });
 
     // 保存存档
     document.getElementById('archiveSaveBtn').addEventListener('click',async()=>{
@@ -4152,11 +5900,10 @@ const ArchiveManager={
       const success=await this.saveCurrentAsArchive(name);
       if(success){
         input.value='';
-        this.renderArchiveList();
-        this._clearArchiveFilter();
+        this.renderArchiveList(); // 内部会用清空后的输入框内容重新应用过滤，等价于清除过滤
       }
     });
-    // 封面上传
+     // 封面上传
     document.getElementById('novelCoverFileInput').addEventListener('change',e=>{
       const file=e.target.files[0];
       const novelId=e.target.dataset.novelId;
@@ -4165,6 +5912,15 @@ const ArchiveManager={
       }
       e.target.value='';
       delete e.target.dataset.novelId;
+    });
+    // 悬浮导入按钮
+    document.getElementById('novelImportFab').addEventListener('click',()=>{
+      document.getElementById('novelImportFileInput').click();
+    });
+    document.getElementById('novelImportFileInput').addEventListener('change',e=>{
+      const file=e.target.files[0];
+      if(file){this.importNovelFromFile(file)}
+      e.target.value='';
     });
   },
 
@@ -4262,7 +6018,7 @@ const NovelReader={
       }
       container.appendChild(this._createMsgEl(m,characters,i===endIdx-1));
     }
-    this._applyReaderBubbleStyles();
+    this._applyReaderBubbleStyles(characters);
     this._scrollReaderBottom();
   },
 
@@ -4278,6 +6034,7 @@ const NovelReader={
 
     const w=document.createElement('div');
     w.className='message-wrapper '+side;
+    w.dataset.charId=msg.charId||''; // 供_applyReaderBubbleStyles()按人物id查找是否有独立气泡样式覆盖
     if(isLast){w.dataset.anim=App.s.msgAnim||'default'}else{w.style.animation='none'}
 
     const sender=document.createElement('div');
@@ -4323,27 +6080,51 @@ const NovelReader={
     return w;
   },
 
-  _applyReaderBubbleStyles(){
+  _applyReaderBubbleStyles(characters){
     const s=App.s;
     const sh=s.bubbleShape;
-    const r=sh==='square'?'4px':sh==='pill'?'20px':'12px';
-    const c=sh==='pill'?'6px':'4px';
+    // 与主聊天页applyShape()保持一致：圆角不变、圆润为四角更圆但尾角不偏尖的固定像素值、方角四角统一小圆角（尾角改由CSS小三角表达）
+    document.body.classList.toggle('bubble-square',sh==='square');
+    let r,c,uniform;
+    if(sh==='pill'){r='22px';c='10px';uniform=false}
+    else if(sh==='square'){r='4px';c='4px';uniform=true}
+    else{r='12px';c='4px';uniform=false}
 
-    document.querySelectorAll('#novelReaderMessages .message-wrapper.right .message-bubble').forEach(b=>{
-      b.style.background=s.myBubbleColor;
-      b.style.color=s.myTextColor||'#00ff41';
-      b.style.borderRadius=r;
-      b.style.borderBottomRightRadius=c;
-    });
-    document.querySelectorAll('#novelReaderMessages .message-wrapper.left .message-bubble').forEach(b=>{
-      b.style.background=s.otherBubbleColor;
-      b.style.color=s.otherTextColor||'#00ff41';
-      b.style.borderRadius=r;
-      b.style.borderBottomLeftRadius=c;
-    });
+    // 与主聊天页applyColors()保持一致：人物若有独立气泡样式覆盖则优先使用，否则回退到该方的全局填充方式
+    const applySide=(bubbles,side)=>{
+      const fallbackStyle={
+        type:s.bubbleFillType||'solid',
+        color1:side==='me'?s.myBubbleColor:s.otherBubbleColor,
+        color2:side==='me'?(s.myBubbleColor2||s.myBubbleColor):(s.otherBubbleColor2||s.otherBubbleColor),
+        textColor:side==='me'?(s.myTextColor||'#00ff41'):(s.otherTextColor||'#00ff41')
+      };
+      bubbles.forEach(b=>{
+        const w=b.closest('.message-wrapper');
+        const charId=w&&w.dataset.charId;
+        const charStyle=charId?ArchiveManager.getCharBubbleStyleFrom(charId,characters):null;
+        const style=charStyle||fallbackStyle;
+        const fill=resolveBubbleFill(style);
+        b.style.background=fill.background;
+        b.style.color=fill.color;
+        b.style.border=fill.border;
+        b.style.backdropFilter=fill.backdropFilter;
+        b.style.webkitBackdropFilter=fill.backdropFilter;
+        b.style.borderRadius=r;
+        if(!uniform){
+          if(side==='me')b.style.borderBottomRightRadius=c;
+          else b.style.borderBottomLeftRadius=c;
+        }
+        b.style.setProperty('--bubble-tail-color',fill.tailColor);
+      });
+    };
+    applySide(document.querySelectorAll('#novelReaderMessages .message-wrapper.right .message-bubble'),'me');
+    applySide(document.querySelectorAll('#novelReaderMessages .message-wrapper.left .message-bubble'),'other');
     document.querySelectorAll('#novelReaderMessages .message-wrapper.center .message-bubble').forEach(b=>{
       b.style.background='transparent';
       b.style.color='';
+      b.style.border='';
+      b.style.backdropFilter='';
+      b.style.webkitBackdropFilter='';
     });
   },
 
@@ -4650,6 +6431,9 @@ const ExportUtil={
       {id:'html',icon:'<i class="bi bi-filetype-html"></i>',name:'网页 (.html)',desc:'保留气泡样式、颜色和布局'},
       {id:'epub',icon:'<i class="bi bi-book"></i>',name:'电子书 (.epub)',desc:'手机阅读器通用格式，可带封面'}
     ];
+    if(source==='novel'){
+      formats.push({id:'noveljson',icon:'<i class="bi bi-filetype-json"></i>',name:'小说存档 (.json)',desc:'含封面/人物，可重新导入本应用'});
+    }
 
     const cleanHandlers=[];
 
@@ -4710,6 +6494,9 @@ const ExportUtil={
         content=this._buildHtml(title,messages,characters,source);
         fname=title+'_'+new Date().toISOString().slice(0,10)+'.html';
         mimeType='text/html;charset=utf-8';
+      }else if(format==='noveljson'){
+        this._exportNovelJson(title,novel);
+        return;
       }else if(format==='epub'){
         this._buildAndDownloadEpub(title,messages,characters,novel);
         return;
@@ -4826,18 +6613,32 @@ const ExportUtil={
         const side=this._getCharSide(m,characters);
         const timeStr=this._fmtTime(m.timestamp);
         const align=side==='me'?'right':'left';
-        const bgColor=side==='me'?s.myBubbleColor:s.otherBubbleColor;
-        const textColor=side==='me'?(s.myTextColor||'#00ff41'):(s.otherTextColor||'#00ff41');
+        const charStyle=this._getCharBubbleStyle(m,characters);
+        const fallbackStyle={
+          type:s.bubbleFillType||'solid',
+          color1:side==='me'?s.myBubbleColor:s.otherBubbleColor,
+          color2:side==='me'?(s.myBubbleColor2||s.myBubbleColor):(s.otherBubbleColor2||s.otherBubbleColor),
+          textColor:side==='me'?(s.myTextColor||'#00ff41'):(s.otherTextColor||'#00ff41')
+        };
+        const fill=resolveBubbleFill(charStyle||fallbackStyle);
         const sh=s.bubbleShape;
-        const radius=sh==='square'?'4px':sh==='pill'?'20px':'12px';
-        const cornerRadius=sh==='pill'?'6px':'4px';
+        // 与主聊天页/小说阅读器保持一致：圆角不变、圆润为四角更圆但尾角不偏尖的固定像素值、方角四角统一小圆角
+        let radius,cornerRadius,uniform;
+        if(sh==='pill'){radius='22px';cornerRadius='10px';uniform=false}
+        else if(sh==='square'){radius='4px';cornerRadius='4px';uniform=true}
+        else{radius='12px';cornerRadius='4px';uniform=false}
         let borderRadius=radius;
-        if(align==='left'){borderRadius=radius+' '+radius+' '+radius+' '+cornerRadius}
-        else{borderRadius=radius+' '+radius+' '+cornerRadius+' '+radius}
+        if(!uniform){
+          if(align==='left'){borderRadius=radius+' '+radius+' '+radius+' '+cornerRadius}
+          else{borderRadius=radius+' '+radius+' '+cornerRadius+' '+radius}
+        }
+        let bubbleStyleStr='background:'+fill.background+';color:'+fill.color+';border-radius:'+borderRadius+';font-size:'+s.bubbleSize+'px';
+        if(fill.border)bubbleStyleStr+=';border:'+fill.border;
+        if(fill.backdropFilter)bubbleStyleStr+=';backdrop-filter:'+fill.backdropFilter+';-webkit-backdrop-filter:'+fill.backdropFilter;
 
         msgHtml+='<div class="msg-wrap '+align+'">';
         msgHtml+='<div class="msg-sender">'+escHtml(name)+'</div>';
-        msgHtml+='<div class="msg-bubble" style="background:'+bgColor+';color:'+textColor+';border-radius:'+borderRadius+';font-size:'+s.bubbleSize+'px">'+escHtml(m.text)+'</div>';
+        msgHtml+='<div class="msg-bubble" style="'+bubbleStyleStr+'">'+escHtml(m.text)+'</div>';
         msgHtml+='<div class="msg-time">'+timeStr+'</div>';
         msgHtml+='</div>';
       }
@@ -4850,7 +6651,7 @@ const ExportUtil={
       'blue':{bg:'#0a0a1a',text:'#00bfff',dim:'#006688',border:'#00bfff33'},
       'brown-green':{bg:'#1a1a0a',text:'#bdb76b',dim:'#6b6830',border:'#bdb76b33'}
     };
-    const tc=themeColors[s.theme]||themeColors['black'];
+    const tc=themeColors[App.getEffectiveTheme()]||themeColors['black'];
 
     return `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -4887,6 +6688,30 @@ ${msgHtml}
 <div class="footer">由复古寻呼机导出 · Retro Pager</div>
 </body>
 </html>`;
+  },
+
+  // ===== 小说专属 JSON 格式 =====
+  _exportNovelJson(title,novel){
+    if(!novel){showToast('小说数据缺失');return}
+    // 完整打包整个小说对象，含封面、人物、消息、阅读设置
+    const out={
+      type:'pager_novel',
+      version:'1.0.0',
+      exportTime:new Date().toISOString(),
+      novel:{
+        name:novel.name||title||'未命名小说',
+        cover:novel.cover||'',
+        messages:novel.messages||[],
+        characters:novel.characters||null,
+        createTime:novel.createTime||Date.now(),
+        msgCount:(novel.messages||[]).length,
+        readProgress:novel.readProgress||0,
+        readerSettings:novel.readerSettings||{autoPlay:false,autoSpeed:3,saveProgress:true,bgImage:''}
+      }
+    };
+    const text=JSON.stringify(out);
+    const fname=(title||'小说')+'_'+new Date().toISOString().slice(0,10)+'.json';
+    this._downloadFile(text,fname,'application/json;charset=utf-8');
   },
 
   // ===== EPUB 格式 =====
@@ -5221,6 +7046,17 @@ ${ch.body}
       if((characters.otherChars||[]).find(c=>c.id===msg.charId))return 'other';
     }
     return msg.sender==='me'?'me':'other';
+  },
+
+  // 该消息所属人物若设置了独立气泡样式覆盖则返回，否则返回null（调用方回退到全局气泡填充方式）
+  _getCharBubbleStyle(msg,characters){
+    if(msg.charId&&characters){
+      const mc=(characters.myChars||[]).find(c=>c.id===msg.charId);
+      if(mc)return mc.bubbleStyle||null;
+      const oc=(characters.otherChars||[]).find(c=>c.id===msg.charId);
+      if(oc)return oc.bubbleStyle||null;
+    }
+    return null;
   },
 
   _fmtTime(ts){
